@@ -22,10 +22,11 @@ export async function POST(request: NextRequest) {
         // /api/auth/callback reads it back to finish the sign-in
         const supabase = await createSupabaseServerClient();
         const { data, error } = await supabase.auth.signInWithOAuth({
-            provider: result.data.provider,
+            
             options: {
                 redirectTo: `${APP_URL}/api/auth/callback`,
             },
+
         });
 
         if (error || !data.url) throw error ?? new Error("No OAuth url");

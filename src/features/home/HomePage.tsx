@@ -1,12 +1,12 @@
-import { TrustedCompaniesSection } from "./sections/trusted-companies/TrustedCompaniesSection";
-import { HeroSection } from "./sections/hero/HeroSection";
-import { CategoryPlanetsSection } from "./sections/category-planets/CategoryPlanetsSection";
-import { FeaturedCoursesSection } from "./sections/featured-courses/FeaturedCoursesSection";
+import { CourseCard } from "@/features/courses/types";
 import { CareerBannerSection } from "./sections/career-banner/CareerBannerSection";
+import { CategoryPlanetsSection } from "./sections/category-planets/CategoryPlanetsSection";
+import { CTASection } from "./sections/cta/CTASection";
+import { FeaturedCoursesSection } from "./sections/featured-courses/FeaturedCoursesSection";
+import { HeroSection } from "./sections/hero/HeroSection";
 import { StatisticsSection } from "./sections/statistics/StatisticsSection";
 import { TestimonialsSection } from "./sections/testimonials/TestimonialsSection";
-import { CTASection } from "./sections/cta/CTASection";
-import { CourseCard } from "@/features/courses/types";
+import { TrustedCompaniesSection } from "./sections/trusted-companies/TrustedCompaniesSection";
 
 type HomePageProps = {
     featuredCoursesPromise: Promise<CourseCard[]>; // started in app/(public)/page.tsx (no await → streamed)
