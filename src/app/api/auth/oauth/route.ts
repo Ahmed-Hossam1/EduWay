@@ -23,6 +23,7 @@ export async function POST(request: NextRequest) {
         const supabase = await createSupabaseServerClient();
         const { data, error } = await supabase.auth.signInWithOAuth({
             
+            provider : result.data.provider,
             options: {
                 redirectTo: `${APP_URL}/api/auth/callback`,
             },
