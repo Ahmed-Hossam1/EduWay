@@ -15,9 +15,15 @@ export async function proxy(request: NextRequest) {
     //    (We don't use createSupabaseServerClient() here because it creates a new
     //    supabase client for each request, and we need to use the same client for
     //    the proxy and the request.)
+    if(!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+        throw new Error('not found NEXT_PUBLIC_SUPABASE_URL ')
+    }
+    if(!process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+        throw new Error('not found NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY')
+    }
     const supabase = createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+        process.env.NEXT_PUBLIC_SUPABASE_URL,
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
         {
             cookies: {
                 getAll() {

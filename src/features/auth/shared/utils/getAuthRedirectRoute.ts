@@ -9,15 +9,19 @@ export function getAuthRedirectRoute(role: string, status: string): string {
     let nextRoute = "/";
 
     // Profile exists but role hasn't been chosen yet
-    if (!role || !status) {
+    if (!role && !status) {
         nextRoute = "/account/choose-role";
     }
 
-    if (role === "student") {
+    if (role == "student") {
         nextRoute = "/";
     }
 
-    if (role === "teacher") {
+    if(role == "admin") {
+        nextRoute = "admin/settings/integrations"
+    }
+
+    if (role == "teacher") {
         switch (status) {
             case "onboarding":
                 nextRoute = "/account/onboarding";
