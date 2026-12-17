@@ -18,7 +18,7 @@ export function getAuthRedirectRoute(role: string, status: string): string {
     }
 
     if(role == "admin") {
-        nextRoute = "admin/settings/integrations"
+        nextRoute = "/admin/settings/integrations"
     }
 
     if (role == "teacher") {
