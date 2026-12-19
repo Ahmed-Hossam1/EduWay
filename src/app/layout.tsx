@@ -5,6 +5,7 @@ import { NextThemeProvider } from "@/providers/NextThemeProvider";
 import { Toaster } from "sonner";
 import { CircleAlert, CircleCheck, CircleX, Loader } from "lucide-react";
 import { QueryClientProviders } from "@/providers/QueryClientProvider";
+import { NetworkStatusProvider } from "@/providers/NetworkStatusProvider";
 import { OAuthErrorRedirect } from "@/features/auth/oauth/components/OAuthErrorRedirect";
 import { APP_URL } from "@/constants/api";
 
@@ -90,7 +91,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <body className="min-h-full flex flex-col">
                 <NextThemeProvider>
                     <QueryClientProviders>
-                        {children}
+                        {/* offline → a toast that stays | online again → it closes */}
+                        <NetworkStatusProvider>{children}</NetworkStatusProvider>
                         <Toaster
                             position="top-right"
                             icons={{
