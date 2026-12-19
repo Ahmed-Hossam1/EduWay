@@ -14,6 +14,7 @@ import { RatingStars } from "@/components/shared/RatingStars";
 import { CourseThumbnail } from "@/features/courses/components/CourseThumbnail";
 import { COURSE_BADGES, formatCompactNumber, formatDuration, getInstructorName, getCourseLevelLabel } from "@/features/courses/utils/format";
 import { CourseDetails } from "../types";
+import { CoursePreviewButton } from "./CoursePreviewButton";
 
 type CourseDetailsHeroProps = {
     course: CourseDetails;
@@ -160,6 +161,11 @@ export function CourseDetailsHero({ course }: CourseDetailsHeroProps) {
                         priority
                         iconClassName="size-10"
                     />
+
+                    {/* the preview video (only when YouTube finished preparing it) */}
+                    {course.preview_video_status === "ready" && course.preview_video_youtube_id && (
+                        <CoursePreviewButton videoId={course.preview_video_youtube_id} courseTitle={course.title} />
+                    )}
                 </div>
             </div>
         </section>

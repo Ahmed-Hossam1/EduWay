@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
         ? [{ protocol: "https" as const, hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
         : []),
       { protocol: "https", hostname: "res.cloudinary.com", pathname: "/**" },
+      // YouTube's picture of a video (when the lesson has no poster)
+      { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
     ],
   },
 };

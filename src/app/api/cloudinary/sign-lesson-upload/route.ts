@@ -2,20 +2,18 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { cloudinary } from "@/lib/cloudinary/cloudinary";
 import { requireUser } from "@/lib/supabase/requireUser";
-import { LESSON_POSTER_FOLDER, LESSON_VIDEO_FOLDER } from "@/features/course-builder/constants";
+import { LESSON_POSTER_FOLDER } from "@/features/course-builder/constants";
 
 // What the Cloudinary upload widget sends: the upload params it wants us to sign
 const signSchema = z.object({
     paramsToSign: z.record(z.string(), z.unknown()),
 });
 
-// The 2 things a teacher uploads for a lesson: its video and its poster
-const LESSON_FOLDERS = [LESSON_VIDEO_FOLDER, LESSON_POSTER_FOLDER];
-
 /**
  * POST /api/cloudinary/sign-lesson-upload  { paramsToSign } → { signature }
- * The upload widget (CldUploadWidget signatureEndpoint) calls it before a lesson video / poster upload.
- * We sign ONLY an upload to "eduway/lessons/<id>" or "eduway/lesson-posters/<id>" of a lesson of THIS teacher,
+ * The upload widget (CldUploadWidget signatureEndpoint) calls it before a lesson POSTER upload
+ * (the lesson videos go to YouTube, see /api/lessons/:id/video/upload-session).
+ * We sign ONLY an upload to "eduway/lesson-posters/<id>" of a lesson of THIS teacher,
  * so nobody can upload to our account, or write over another teacher's file.
  */
 export async function POST(request: NextRequest) {
@@ -27,11 +25,10 @@ export async function POST(request: NextRequest) {
         }
         const { paramsToSign } = result.data;
 
-        // 1- the file name must be "<one of our lesson folders>/<lesson id>"
+        // 1- the file name must be "eduway/lesson-posters/<lesson id>"
         const publicId = String(paramsToSign.public_id ?? "");
-        const folder = LESSON_FOLDERS.find((item) => publicId.startsWith(`${item}/`));
-        const lessonId = folder ? publicId.replace(`${folder}/`, "") : "";
-        if (!folder || !z.uuid().safeParse(lessonId).success) {
+        const lessonId = publicId.replace(`${LESSON_POSTER_FOLDER}/`, "");
+        if (!publicId.startsWith(`${LESSON_POSTER_FOLDER}/`) || !z.uuid().safeParse(lessonId).success) {
             return NextResponse.json({ message: "Invalid file name" }, { status: 400 });
         }
 

@@ -51,21 +51,23 @@ export const reorderLessonsService = async ({ sectionId, ids }: { sectionId: str
 
 // ---------- lesson videos ----------
 
-// PUT /api/lessons/:lessonId/video  { publicId } → the video is on Cloudinary: save it for the lesson
-export const saveLessonVideoService = async ({ lessonId, publicId }: { lessonId: string; publicId: string }) => {
-    return await apiClient.put<{ message: string; durationSeconds: number }>(`/lessons/${lessonId}/video`, {
-        publicId,
+// POST /api/lessons/:lessonId/video/upload-session → { uploadUrl } (where the browser sends the video pieces)
+export const createUploadSessionService = async ({ lessonId, file }: { lessonId: string; file: File }) => {
+    return await apiClient.post<{ uploadUrl: string }>(`/lessons/${lessonId}/video/upload-session`, {
+        fileName: file.name,
+        fileSize: file.size,
+        mimeType: file.type,
     });
 };
 
-// POST /api/lessons/:lessonId/video/hls → "Retry": make the HLS copy again (no new upload)
-export const retryLessonVideoHlsService = async (lessonId: string) => {
-    return await apiClient.post<{ message: string; status: VideoStatus }>(`/lessons/${lessonId}/video/hls`);
+// PUT /api/lessons/:lessonId/video  { videoId } → the video is on YouTube: the server checks it + saves it
+export const saveLessonVideoService = async ({ lessonId, videoId }: { lessonId: string; videoId: string }) => {
+    return await apiClient.put<{ message: string; status: VideoStatus }>(`/lessons/${lessonId}/video`, { videoId });
 };
 
-// GET /api/lessons/:lessonId/video/hls → is the HLS ready? (the backup of the webhook, asked every few seconds)
-export const getLessonVideoHlsStatusService = async (lessonId: string) => {
-    return await apiClient.get<{ status: VideoStatus }>(`/lessons/${lessonId}/video/hls`);
+// GET /api/lessons/:lessonId/video/status → did YouTube finish preparing it? (asked every few seconds)
+export const getLessonVideoStatusService = async (lessonId: string) => {
+    return await apiClient.get<{ status: VideoStatus }>(`/lessons/${lessonId}/video/status`);
 };
 
 // DELETE /api/lessons/:lessonId/video

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/supabase/requireUser";
-import { deleteCloudinaryImages, deleteCloudinaryVideos } from "@/lib/cloudinary/cloudinary";
+import { deleteCloudinaryImages } from "@/lib/cloudinary/cloudinary";
+import { deleteYouTubeVideos } from "@/lib/youtube/videos";
 import { lessonSchema } from "@/features/course-builder/schemas/curriculumSchemas";
 
 type Params = {
@@ -16,7 +17,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
             return NextResponse.json({ message: "A valid lessonId is required" }, { status: 400 });
         }
 
-        const body = await request.json()
+        const body = await request.json();
         const result = lessonSchema.safeParse(body);
         if (!result.success) {
             return NextResponse.json(
@@ -65,7 +66,7 @@ export async function DELETE(_request: Request, { params }: Params) {
         // 1- its video + poster (read them BEFORE the delete: the database row goes away with the lesson)
         const { data: videos } = await supabase
             .from("lesson_videos")
-            .select("public_id, poster_public_id")
+            .select("youtube_video_id, poster_public_id")
             .eq("lesson_id", lessonId);
 
         // 2- RLS: only a lesson of HIS course can be deleted
@@ -74,8 +75,8 @@ export async function DELETE(_request: Request, { params }: Params) {
         if (error) throw error;
         if (deleted.length === 0) return NextResponse.json({ message: "Lesson not found" }, { status: 404 });
 
-        // 3- the video + poster files on Cloudinary (a lesson without a poster → null → skipped)
-        await deleteCloudinaryVideos((videos ?? []).map((video) => video.public_id));
+        // 3- the video on YouTube + the poster on Cloudinary (a lesson without a poster → null → skipped)
+        await deleteYouTubeVideos((videos ?? []).map((video) => video.youtube_video_id)).catch(logYouTubeError);
         await deleteCloudinaryImages(
             (videos ?? []).map((video) => video.poster_public_id).filter((posterId) => posterId !== null),
         );
@@ -85,4 +86,9 @@ export async function DELETE(_request: Request, { params }: Params) {
         console.error("Delete lesson error:", error);
         return NextResponse.json({ message: "Failed to delete the lesson" }, { status: 500 });
     }
+}
+
+// the channel is not connected → the videos stay on YouTube (an admin can delete them there), the delete is done
+function logYouTubeError(error: unknown) {
+    console.error("Couldn't reach YouTube to delete the videos:", error instanceof Error ? error.message : error);
 }

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { cloudinary } from "@/lib/cloudinary/cloudinary";
 import { checkCourseAccess } from "@/features/teacher-courses/server/checkCourseAccess";
-import { COURSE_PREVIEW_FOLDER, COURSE_THUMBNAIL_FOLDER } from "@/features/course-builder/constants";
+import { COURSE_THUMBNAIL_FOLDER } from "@/features/course-builder/constants";
 
 // What the Cloudinary upload widget sends: the upload params it wants us to sign
 const signSchema = z.object({
@@ -12,16 +12,11 @@ const signSchema = z.object({
 const UUID_LENGTH = 36; // "56e0ed8d-ba40-4bec-a816-f7071633241a"
 
 /**
- * Which course is this file for? → its id, or null when the name is not one of ours:
- *   "eduway/course-previews/<course id>"                  (the preview video: one fixed name)
- *   "eduway/course-thumbnails/<course id>-<time>"         (the course image: a new name every upload)
+ * Which course is this image for? → its id, or null when the name is not one of ours:
+ *   "eduway/course-thumbnails/<course id>-<time>" (the course image: a new name every upload)
+ * (the course preview video goes to YouTube, see /api/courses/:id/preview-video/upload-session)
  */
 const getCourseIdFromPublicId = (publicId: string) => {
-    if (publicId.startsWith(`${COURSE_PREVIEW_FOLDER}/`)) {
-        const courseId = publicId.replace(`${COURSE_PREVIEW_FOLDER}/`, "");
-        return z.uuid().safeParse(courseId).success ? courseId : null;
-    }
-
     if (publicId.startsWith(`${COURSE_THUMBNAIL_FOLDER}/`)) {
         const name = publicId.replace(`${COURSE_THUMBNAIL_FOLDER}/`, ""); // "<course id>-<time>"
         const courseId = name.slice(0, UUID_LENGTH);
@@ -34,7 +29,7 @@ const getCourseIdFromPublicId = (publicId: string) => {
 
 /**
  * POST /api/cloudinary/sign-course-upload  { paramsToSign } → { signature }
- * The upload widget (CldUploadWidget signatureEndpoint) calls it before a course image / preview video upload.
+ * The upload widget (CldUploadWidget signatureEndpoint) calls it before a course image upload.
  * We sign ONLY an upload with the name of a course of THIS teacher,
  * so nobody can upload to our account, or write over another teacher's file.
  */

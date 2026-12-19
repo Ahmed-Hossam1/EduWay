@@ -1,7 +1,7 @@
 import "server-only";
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { google, youtube_v3 } from "googleapis";
 import { getYouTubeEncryptionKey } from "./encryption";
+import { createOAuthState } from "./oauthState";
 import {
     getYouTubeConnectionCredentials,
     saveYouTubeConnection,
@@ -9,9 +9,6 @@ import {
     updateYouTubeRefreshToken,
 } from "./connection";
 import { YOUTUBE_OAUTH_SCOPES, YouTubeChannelInfo, YouTubeOAuthErrorReason } from "./types";
-
-export const YOUTUBE_OAUTH_STATE_COOKIE = "youtube_oauth_state";
-export const YOUTUBE_OAUTH_STATE_TTL_SECONDS = 10 * 60; // 10 minutes
 
 export class YouTubeIntegrationError extends Error {
     readonly reason: YouTubeOAuthErrorReason | "not_connected" | "credentials_revoked";
@@ -80,26 +77,7 @@ function createYouTubeOAuthClient() {
 }
 
 /**
- * Derives an HMAC signing key for the short-lived OAuth state cookie from server-only secrets.
- */
-function getOAuthStateSigningKey(): Buffer {
-    return getYouTubeEncryptionKey();
-}
-
-function signStatePayload(payload: string): string {
-    return createHmac("sha256", getOAuthStateSigningKey()).update(payload).digest("hex");
-}
-
-function safeEqualStrings(a: string, b: string): boolean {
-    const bufA = Buffer.from(a, "utf8");
-    const bufB = Buffer.from(b, "utf8");
-    if (bufA.length !== bufB.length) return false;
-    return timingSafeEqual(bufA, bufB);
-}
-
-/**
- * Generates a cryptographically secure OAuth `state` and a signed HttpOnly cookie value
- * bound to the initiating Admin's user ID and a short expiration timestamp.
+ * Starts the Google OAuth flow: a signed `state` (see oauthState.ts) + the Google consent URL.
  */
 export function createOAuthTransaction(adminUserId: string): {
     state: string;
@@ -107,11 +85,7 @@ export function createOAuthTransaction(adminUserId: string): {
     authorizationUrl: string;
 } {
     const oauth2Client = createYouTubeOAuthClient();
-    const state = randomBytes(32).toString("hex");
-    const expiresAt = Date.now() + YOUTUBE_OAUTH_STATE_TTL_SECONDS * 1000;
-    const payload = `${state}.${adminUserId}.${expiresAt}`;
-    const signature = signStatePayload(payload);
-    const cookieValue = `${payload}.${signature}`;
+    const { state, cookieValue } = createOAuthState(adminUserId);
 
     const authorizationUrl = oauth2Client.generateAuthUrl({
         access_type: "offline",
@@ -124,59 +98,13 @@ export function createOAuthTransaction(adminUserId: string): {
     return { state, cookieValue, authorizationUrl };
 }
 
-/**
- * Verifies the OAuth `state` query parameter against the signed HttpOnly cookie
- * using constant-time comparison, checking expiration and matching Admin user ID.
- */
-export function verifyOAuthTransaction(
-    returnedState: string | null,
-    cookieValue: string | undefined,
-    currentAdminUserId: string,
-): boolean {
-    if (!returnedState || !cookieValue) {
-        return false;
-    }
-
-    const parts = cookieValue.split(".");
-    if (parts.length !== 4) {
-        return false;
-    }
-
-    const [savedState, savedUserId, expiresAtRaw, signature] = parts;
-    if (!savedState || !savedUserId || !expiresAtRaw || !signature) {
-        return false;
-    }
-
-    const payload = `${savedState}.${savedUserId}.${expiresAtRaw}`;
-    const expectedSignature = signStatePayload(payload);
-
-    if (!safeEqualStrings(signature, expectedSignature)) {
-        return false;
-    }
-
-    const expiresAt = Number(expiresAtRaw);
-    if (!Number.isFinite(expiresAt) || Date.now() > expiresAt) {
-        return false;
-    }
-
-    if (!safeEqualStrings(returnedState, savedState)) {
-        return false;
-    }
-
-    if (!safeEqualStrings(currentAdminUserId, savedUserId)) {
-        return false;
-    }
-
-    return true;
-}
-
 function hasRequiredYouTubeScopes(grantedScopeHeader?: string): boolean {
     if (!grantedScopeHeader) {
         return false;
     }
 
     const granted = new Set(grantedScopeHeader.split(/\s+/).filter(Boolean));
-    // Full youtube scope covers both upload and readonly
+    // The full "youtube" scope covers upload, readonly and force-ssl
     if (granted.has("https://www.googleapis.com/auth/youtube")) {
         return true;
     }
@@ -219,7 +147,7 @@ export async function completeYouTubeOAuth(code: string): Promise<YouTubeChannel
 
     if (tokens.scope && !hasRequiredYouTubeScopes(tokens.scope)) {
         throw new YouTubeIntegrationError(
-            "Insufficient YouTube permissions granted. Both upload and read permissions are required.",
+            "Insufficient YouTube permissions granted. Upload, read and manage permissions are all required.",
             "insufficient_scopes",
             403,
         );
@@ -280,14 +208,16 @@ export async function completeYouTubeOAuth(code: string): Promise<YouTubeChannel
 }
 
 /**
- * Reusable YouTube Data API v3 client factory for trusted server-side operations (e.g. future uploads).
+ * The signed-in Google OAuth client of the platform channel (server only).
+ * getYouTubeClient() below uses it; the resumable upload uses it directly (auth.request adds the access token,
+ * so the token never leaves the server).
  *
  * - Reads encrypted refresh token from Supabase and decrypts in server memory.
  * - Uses Google OAuth2 automatic access-token refresh (kept strictly in runtime memory).
  * - Never persists access tokens or returns any credentials.
  * - Persists rotated refresh tokens securely if Google emits a new one.
  */
-export async function getYouTubeClient(): Promise<youtube_v3.Youtube> {
+export async function getYouTubeAuth() {
     const credentials = await getYouTubeConnectionCredentials();
     if (!credentials) {
         throw new YouTubeIntegrationError(
@@ -329,6 +259,15 @@ export async function getYouTubeClient(): Promise<youtube_v3.Youtube> {
             502,
         );
     }
+
+    return oauth2Client;
+}
+
+/**
+ * Reusable YouTube Data API v3 client for trusted server-side operations (check / delete videos...).
+ */
+export async function getYouTubeClient(): Promise<youtube_v3.Youtube> {
+    const oauth2Client = await getYouTubeAuth();
 
     return google.youtube({
         version: "v3",

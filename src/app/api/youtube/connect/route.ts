@@ -2,10 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/authorization/requireAdmin";
 import {
     createOAuthTransaction,
-    YOUTUBE_OAUTH_STATE_COOKIE,
-    YOUTUBE_OAUTH_STATE_TTL_SECONDS,
     YouTubeIntegrationError,
 } from "@/lib/youtube/client";
+import { YOUTUBE_OAUTH_STATE_COOKIE, YOUTUBE_OAUTH_STATE_TTL_SECONDS } from "@/lib/youtube/oauthState";
 
 /**
  * GET /api/youtube/connect

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { Metadata } from "next";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { YouTubeConnectionCard } from "@/features/youtube/components/youtube-connection-card";
+import { YouTubeConnectionCard } from "@/features/youtube/components/YouTubeConnectionCard";
 import { requireAdminPage } from "@/lib/authorization/requireAdmin";
 import { getYouTubeConnection } from "@/lib/youtube/connection";
 

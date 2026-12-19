@@ -1,30 +1,37 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { cloudinary, deleteCloudinaryImages, deleteCloudinaryVideos, startVideoHls } from "@/lib/cloudinary/cloudinary";
+import { deleteCloudinaryImages } from "@/lib/cloudinary/cloudinary";
 import { requireUser } from "@/lib/supabase/requireUser";
-import { getLessonVideoPublicId } from "@/features/course-builder/utils";
+import { YouTubeIntegrationError } from "@/lib/youtube/client";
+import { isYouTubeVideoId } from "@/lib/youtube/urls";
+import { deleteYouTubeVideos, isOurVideoFor } from "@/lib/youtube/videos";
+import { attachLessonVideo } from "@/features/course-builder/server/youtubeVideos";
 
 type Params = {
     params: Promise<{ lessonId: string }>;
 };
 
-// set_lesson_video() / remove_lesson_video() errors → status + what the teacher reads
+// attach_lesson_video() / remove_lesson_video() errors → status + what the teacher reads
 const VIDEO_ERRORS: Record<string, { status: number; message: string }> = {
-    NOT_APPROVED_TEACHER: { status: 403, message: "Only approved teachers can upload videos" },
+    NOT_APPROVED_TEACHER: { status: 403, message: "Only approved teachers can manage videos" },
     NOT_FOUND: { status: 404, message: "Lesson not found" },
     INVALID_VIDEO: { status: 400, message: "This video can't be used" },
 };
 
-// The name Cloudinary gave back after the upload (the widget sends it)
+// The YouTube channel is not connected / its permission was removed → the teacher can't fix it, an admin can
+const CHANNEL_NOT_READY = {
+    message: "Videos can't be saved right now: the platform YouTube channel needs to be connected again.",
+};
+
+// The id YouTube gave back after the upload (the browser sends it)
 const saveVideoSchema = z.object({
-    publicId: z.string().min(1),
+    videoId: z.string().refine(isYouTubeVideoId, "Invalid YouTube video id"),
 });
 
 /**
- * PUT /api/lessons/:lessonId/video  { publicId } → the video was uploaded to Cloudinary:
- *   save it for the lesson ("processing") + start its HLS copy in the background
- * → { status: "processing" }                    the HLS is being made (the webhook makes it "ready")
- * → 502 { message }                             saved, but the HLS couldn't start → "failed" (the teacher can Retry)
+ * PUT /api/lessons/:lessonId/video  { videoId } → the video was uploaded to YouTube: save it for the lesson
+ * → { status: "processing" }   YouTube is still processing it (GET /video/status makes it "ready")
+ * We NEVER trust the id from the browser: the server asks YouTube if the video is ours and made for THIS lesson.
  */
 export async function PUT(request: Request, { params }: Params) {
     try {
@@ -36,72 +43,50 @@ export async function PUT(request: Request, { params }: Params) {
         const body = await request.json();
         const result = saveVideoSchema.safeParse(body);
         if (!result.success) {
-            return NextResponse.json({ message: "The uploaded video name is missing" }, { status: 400 });
+            return NextResponse.json({ message: "The uploaded video id is missing" }, { status: 400 });
         }
-
-        // 1- the uploaded file must have THIS lesson's name ("eduway/lessons/<lesson id>")
-        const publicId = getLessonVideoPublicId(lessonId);
-        if (result.data.publicId !== publicId) {
-            console.error(
-                `Lesson video name mismatch: expected "${publicId}", Cloudinary saved "${result.data.publicId}"`,
-            );
-            return NextResponse.json(
-                { message: "The uploaded video has a wrong name. Upload it again." },
-                { status: 400 },
-            );
-        }
+        const { videoId } = result.data;
 
         const auth = await requireUser();
         if (!auth.ok) return auth.response;
-        const { supabase } = auth;
+        const { supabase, user } = auth;
 
-        // 2- ask Cloudinary for the video (never trust the browser): is it there? how long is it?
-        let durationSeconds: number;
-        try {
-            // media_metadata: true → Cloudinary adds "duration" (without it, there is no duration at all)
-            const video = await cloudinary.api.resource(publicId, { resource_type: "video", media_metadata: true });
-            durationSeconds = Math.round(Number(video.duration ?? 0)); // 878.117 → 878
-        } catch (cloudinaryError) {
-            console.error(`Cloudinary lookup of "${publicId}" failed:`, cloudinaryError);
-            return NextResponse.json({ message: "The video was not found on Cloudinary" }, { status: 400 });
+        // 1- a lesson of HIS course? (before asking YouTube: no YouTube calls for other people's lessons)
+        const { data: isMine, error: lessonError } = await supabase.rpc("is_my_lesson", { p_lesson_id: lessonId });
+        if (lessonError) throw lessonError;
+        if (!isMine) return NextResponse.json({ message: "Lesson not found" }, { status: 404 });
+
+        // 2- YouTube: is this video on OUR channel, with THIS lesson's tag (written when the upload started)?
+        const isOurs = await isOurVideoFor(videoId, { kind: "lesson", lessonId });
+        if (!isOurs) {
+            return NextResponse.json({ message: "This video was not uploaded for this lesson" }, { status: 400 });
         }
 
-        // 3- the database saves it as "processing" (+ the lesson duration) and checks it is a lesson of HIS course
-        const { data: oldPublicId, error } = await supabase.rpc("set_lesson_video", {
-            p_lesson_id: lessonId,
-            p_public_id: publicId,
-            p_duration_seconds: durationSeconds,
-        });
-
-        if (error) {
-            const known = VIDEO_ERRORS[error.message];
+        // 3- save it as "processing" (server only, the database checks the teacher + the lesson again)
+        let oldVideoId: string | null;
+        try {
+            oldVideoId = await attachLessonVideo(user.id, lessonId, videoId);
+        } catch (error) {
+            const known = error instanceof Error ? VIDEO_ERRORS[error.message] : undefined;
             if (known) return NextResponse.json({ message: known.message }, { status: known.status });
             throw error;
         }
 
-        // 4- an older video with another name → delete it from Cloudinary
-        if (oldPublicId) await deleteCloudinaryVideos([oldPublicId as string]);
+        // 4- it replaced another video → delete the old one from the channel (the new one is saved already)
+        if (oldVideoId) await deleteYouTubeVideos([oldVideoId]).catch(logChannelError);
 
-        // 5- start the HLS copy (in the background). Couldn't start → "failed" → the teacher sees "Retry"
-        try {
-            await startVideoHls(publicId);
-        } catch (hlsError) {
-            console.error(`Couldn't start the HLS of "${publicId}":`, hlsError);
-            await supabase.rpc("set_lesson_video_status", { p_lesson_id: lessonId, p_status: "failed" });
-            return NextResponse.json(
-                { message: "The video was uploaded, but preparing it failed. Try again." },
-                { status: 502 },
-            );
-        }
-
-        return NextResponse.json({ message: "Video uploaded", status: "processing", durationSeconds }, { status: 200 });
+        return NextResponse.json({ message: "Video uploaded", status: "processing" }, { status: 200 });
     } catch (error) {
+        if (error instanceof YouTubeIntegrationError) {
+            console.error("Save lesson video: YouTube channel not ready:", error.reason);
+            return NextResponse.json(CHANNEL_NOT_READY, { status: 503 });
+        }
         console.error("Save lesson video error:", error);
         return NextResponse.json({ message: "Failed to save the video" }, { status: 500 });
     }
 }
 
-// DELETE /api/lessons/:lessonId/video → removes the video of the lesson + its poster (database + Cloudinary)
+// DELETE /api/lessons/:lessonId/video → removes the video of the lesson + its poster (database, YouTube, Cloudinary)
 export async function DELETE(_request: Request, { params }: Params) {
     try {
         const { lessonId } = await params;
@@ -113,7 +98,7 @@ export async function DELETE(_request: Request, { params }: Params) {
         if (!auth.ok) return auth.response;
         const { supabase } = auth;
 
-        // → { publicId, posterPublicId } (both null when there was no video)
+        // → { videoId, posterPublicId } (both null when there was no video)
         const { data, error } = await supabase.rpc("remove_lesson_video", { p_lesson_id: lessonId });
 
         if (error) {
@@ -122,8 +107,9 @@ export async function DELETE(_request: Request, { params }: Params) {
             throw error;
         }
 
-        const removed = data as { publicId: string | null; posterPublicId: string | null };
-        if (removed.publicId) await deleteCloudinaryVideos([removed.publicId]);
+        // the database row is gone → a failed delete on YouTube / Cloudinary is only logged
+        const removed = data as { videoId: string | null; posterPublicId: string | null };
+        if (removed.videoId) await deleteYouTubeVideos([removed.videoId]).catch(logChannelError);
         if (removed.posterPublicId) await deleteCloudinaryImages([removed.posterPublicId]);
 
         return NextResponse.json({ message: "Video removed" }, { status: 200 });
@@ -131,4 +117,9 @@ export async function DELETE(_request: Request, { params }: Params) {
         console.error("Remove lesson video error:", error);
         return NextResponse.json({ message: "Failed to remove the video" }, { status: 500 });
     }
+}
+
+// the channel is not connected → the video stays on YouTube (an admin can delete it there), the lesson is fine
+function logChannelError(error: unknown) {
+    console.error("Couldn't reach YouTube to delete the video:", error instanceof Error ? error.message : error);
 }

@@ -22,6 +22,7 @@ import { ListField } from "./ListField";
 import { PrerequisitesField } from "./PrerequisitesField";
 import { TagsField } from "./TagsField";
 import { ThumbnailField } from "./ThumbnailField";
+import { CoursePreviewVideo } from "./CoursePreviewVideo";
 import { getDefaultValues } from "../../utils";
 
 type CourseDetailsFormProps = {
@@ -29,7 +30,6 @@ type CourseDetailsFormProps = {
     categories: CategoryRow[];
     prerequisiteOptions: PrerequisiteOption[];
 };
-
 
 // The Details tab: everything about the course except the price. One "Save" for the whole tab.
 export function CourseDetailsForm({ course, categories, prerequisiteOptions }: CourseDetailsFormProps) {
@@ -85,6 +85,12 @@ export function CourseDetailsForm({ course, categories, prerequisiteOptions }: C
                             ),
                         )}
                         <ThumbnailField courseId={course.id} />
+                        {/* saved on its own (not with "Save"): uploads to YouTube right away */}
+                        <CoursePreviewVideo
+                            courseId={course.id}
+                            courseTitle={course.title}
+                            previewVideo={course.preview_video}
+                        />
                     </CardContent>
                 </Card>
 
@@ -161,7 +167,9 @@ export function CourseDetailsForm({ course, categories, prerequisiteOptions }: C
 
                 {/* Save: stays at the bottom of the screen while scrolling */}
                 <div className="sticky bottom-0 z-10 -mx-1 flex items-center justify-end gap-3 border-t border-border bg-background/95 px-1 py-3 backdrop-blur">
-                    {formState.isDirty && <span className="text-xs text-muted-foreground">You have unsaved changes</span>}
+                    {formState.isDirty && (
+                        <span className="text-xs text-muted-foreground">You have unsaved changes</span>
+                    )}
                     <Button type="submit" size="lg" rounded="xl" isLoading={isPending} disabled={!formState.isDirty}>
                         {isPending ? (
                             "Saving..."

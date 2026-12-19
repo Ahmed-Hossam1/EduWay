@@ -1,18 +1,6 @@
-export type YouTubeChannelInfo = {
-    id: string;
-    title: string;
-};
+import { YouTubeConnectionStatus } from "@/lib/youtube/types";
 
-export type YouTubeConnectionStatus =
-    | {
-          connected: true;
-          channel: YouTubeChannelInfo;
-      }
-    | {
-          connected: false;
-          channel: null;
-      };
-
+// What DELETE /api/youtube/disconnect answers (the connection status itself is ONE type: lib/youtube/types)
 export type DisconnectYouTubeResponse = YouTubeConnectionStatus & {
     message: string;
 };

@@ -1,6 +1,7 @@
 import { LucideIcon } from "lucide-react";
 import { Profile } from "@/features/profile/types";
 import { CategoryRow } from "@/features/categories/types";
+import { YouTubeVideoStatus } from "@/lib/youtube/types";
 import {
     coursesDurationValues,
     coursesLevelValues,
@@ -29,8 +30,7 @@ export interface Course {
     description: string | null;
     thumbnail_url: string | null;
     thumbnail_public_id: string | null; // the image on Cloudinary (→ the old one is deleted when it changes)
-    preview_video_public_id: string | null; // the preview video on Cloudinary ("eduway/course-previews/<id>")
-    preview_video_hls_url: string | null; // the .m3u8 the player uses (null until "ready")
+    preview_video_youtube_id: string | null; // the preview video on the platform YouTube channel
     preview_video_status: VideoStatus | null; // null = no preview video
     language: string;
     level: CourseLevel;
@@ -73,16 +73,15 @@ export interface Lesson {
     updated_at: string;
 }
 
-// processing = Cloudinary is making the HLS copy | ready = it has its .m3u8 link | failed = making it failed
-export type VideoStatus = "processing" | "ready" | "failed";
+// processing = YouTube is preparing the uploaded video | ready = it plays | failed = YouTube rejected it
+export type VideoStatus = YouTubeVideoStatus;
 
 // One row of lesson_videos: the video of a lesson (private: only its teacher reads the table)
 export interface LessonVideo {
     lesson_id: string;
-    public_id: string; // the uploaded file on Cloudinary ("eduway/lessons/<lesson id>")
-    hls_url: string | null; // the .m3u8 the player uses (null until "ready")
+    youtube_video_id: string; // the video on the platform YouTube channel ("tIpXQa3FSP8")
     status: VideoStatus;
-    poster_url: string | null; // the picture before playing (null → a frame of the video)
+    poster_url: string | null; // the picture before playing (null → YouTube's picture of the video)
     poster_public_id: string | null;
     duration_seconds: number;
     created_at: string;

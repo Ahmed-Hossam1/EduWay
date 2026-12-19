@@ -7,33 +7,35 @@ import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { useYouTubeConnection } from "../hooks/use-youtube-connection";
-import { YouTubeConnectionStatus } from "../types";
+import { YouTubeConnectionStatus } from "@/lib/youtube/types";
+import { useDisconnectYouTube } from "../hooks/useDisconnectYouTube";
+import { useYouTubeRedirectFeedback } from "../hooks/useYouTubeRedirectFeedback";
+import { useYouTubeStatus } from "../hooks/useYouTubeStatus";
 
 type YouTubeConnectionCardProps = {
-    initialStatus: YouTubeConnectionStatus;
+    initialStatus: YouTubeConnectionStatus; // loaded by the page on the server
 };
 
+/**
+ * The platform YouTube channel (admin integrations page): connected or not, Connect / Replace / Disconnect.
+ * Teachers' videos are uploaded (Unlisted) to THIS channel; teachers never connect their own account.
+ */
 export function YouTubeConnectionCard({ initialStatus }: YouTubeConnectionCardProps) {
     const [confirmDisconnectOpen, setConfirmDisconnectOpen] = useState(false);
+    const [isConnecting, setIsConnecting] = useState(false);
 
-    const {
-        status,
-        isRefreshing,
-        isConnecting,
-        isDisconnecting,
-        errorMessage,
-        successMessage,
-        connect,
-        disconnect,
-        refreshStatus,
-    } = useYouTubeConnection(initialStatus);
+    const { status, refresh, isRefreshing } = useYouTubeStatus(initialStatus);
+    const { mutate: disconnect, isPending: isDisconnecting } = useDisconnectYouTube();
+    const feedback = useYouTubeRedirectFeedback(); // the message after coming back from Google
+    const errorMessage = feedback.error;
+    const successMessage = feedback.success;
 
-    const handleConfirmDisconnect = async () => {
-        const disconnected = await disconnect();
-        if (disconnected) {
-            setConfirmDisconnectOpen(false);
-        }
+    // a full page load: /api/youtube/connect sends the browser to Google's consent screen
+    const connect = () => {
+        setIsConnecting(true);
+        // an API route that redirects to Google (not a Next.js page) → a real browser navigation is needed
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign("/api/youtube/connect");
     };
 
     return (
@@ -98,7 +100,7 @@ export function YouTubeConnectionCard({ initialStatus }: YouTubeConnectionCardPr
                                 size="sm"
                                 isLoading={isRefreshing}
                                 disabled={isDisconnecting || isConnecting}
-                                onClick={() => void refreshStatus()}
+                                onClick={() => void refresh()}
                                 className="self-start sm:self-center"
                             >
                                 {!isRefreshing && <RefreshCw className="size-3.5" />}
@@ -163,7 +165,7 @@ export function YouTubeConnectionCard({ initialStatus }: YouTubeConnectionCardPr
                 confirmLabel="Disconnect"
                 destructive
                 isPending={isDisconnecting}
-                onConfirm={() => void handleConfirmDisconnect()}
+                onConfirm={() => disconnect(undefined, { onSuccess: () => setConfirmDisconnectOpen(false) })}
             />
         </>
     );

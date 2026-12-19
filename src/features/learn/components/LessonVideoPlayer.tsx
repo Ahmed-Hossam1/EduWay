@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { type MediaTimeUpdateEvent, type MediaTimeUpdateEventDetail } from "@vidstack/react";
 import { Loader2, Lock, VideoOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { VideoPlayer } from "@/components/shared/VideoPlayer";
+import { YouTubePlayer } from "@/components/shared/YouTubePlayer";
 import { useCompleteLesson } from "../hooks/useCompleteLesson";
 import { CurrentLesson } from "../types";
 
@@ -19,23 +18,21 @@ type LessonVideoPlayerProps = {
  * The video of the open lesson (the browser player: play, seek, volume, full screen...).
  *   not allowed → a locked box + a link to the course page
  *   no video    → an empty box
- *   not ready   → "being prepared" (the teacher just uploaded it, the HLS copy isn't made yet)
- *   a video     → the HLS player; at 95% of the video the lesson is marked as done
+ *   not ready   → "being prepared" (the teacher just uploaded it, YouTube is still processing it)
+ *   a video     → the YouTube player; at 95% of the video the lesson is marked as done
  */
 export function LessonVideoPlayer({ lesson, courseSlug, canSaveProgress }: LessonVideoPlayerProps) {
     const { mutate: completeLesson } = useCompleteLesson();
-    // true after we asked the server once (timeupdate fires many times a second)
+    // true after we asked the server once (the player reports the time every second)
     const [videoCompleted, setVideoCompleted] = useState<boolean>(false);
 
     // check progress of the video: at 95% the lesson is marked as completed
-    // detail = { currentTime }, nativeEvent.target = the player (it knows the duration)
-    const checkProgress = (detail: MediaTimeUpdateEventDetail, nativeEvent: MediaTimeUpdateEvent) => {
+    // (the YouTube player calls it about every second while the video plays)
+    const checkProgress = (currentTime: number, duration: number) => {
         if (!canSaveProgress || lesson.is_completed || videoCompleted) return;
-
-        const duration = nativeEvent.target.state.duration;
         if (!duration) return; // not loaded yet → 0 → don't divide by 0
 
-        const isCompleted = (detail.currentTime / duration) * 100 >= 95;
+        const isCompleted = (currentTime / duration) * 100 >= 95;
 
         if (isCompleted) {
             setVideoCompleted(true);
@@ -69,8 +66,8 @@ export function LessonVideoPlayer({ lesson, courseSlug, canSaveProgress }: Lesso
         );
     }
 
-    // 3- uploaded, but the HLS copy is not ready yet (or it failed: the teacher has to retry)
-    if (!lesson.video.hls_url) {
+    // 3- uploaded, but YouTube is not done with it yet (or it failed: the teacher has to upload it again)
+    if (!lesson.video.youtube_video_id) {
         return (
             <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-xl bg-muted text-muted-foreground">
                 <Loader2 className="size-8 animate-spin" />
@@ -81,11 +78,11 @@ export function LessonVideoPlayer({ lesson, courseSlug, canSaveProgress }: Lesso
 
     // 4- the video (the page gives this component key = the lesson → a new lesson = a new player from 0:00)
     return (
-        <VideoPlayer
-            src={lesson.video.hls_url}
+        <YouTubePlayer
+            videoId={lesson.video.youtube_video_id}
             title={lesson.title}
             poster={lesson.video.poster_url}
-            onTimeUpdate={checkProgress}
+            onProgress={checkProgress}
         />
     );
 }

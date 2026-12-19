@@ -1,9 +1,9 @@
 import {
     COURSE_LANGUAGES,
-    COURSE_PREVIEW_FOLDER,
     COURSE_THUMBNAIL_FOLDER,
     LESSON_POSTER_FOLDER,
-    LESSON_VIDEO_FOLDER,
+    LESSON_VIDEO_FORMATS,
+    MAX_VIDEO_SIZE,
 } from "../constants";
 import { EDIT_TABS, EditTab } from "../data/editTabs";
 import { CourseDetailsValues } from "../schemas/courseDetailsSchema";
@@ -46,10 +46,6 @@ export const moveItem = <T,>(list: T[], fromIndex: number, toIndex: number): T[]
     return updated;
 };
 
-// The Cloudinary public_id of a lesson video: one fixed name per lesson
-//   getLessonVideoPublicId("abc") → "eduway/lessons/abc"
-export const getLessonVideoPublicId = (lessonId: string) => `${LESSON_VIDEO_FOLDER}/${lessonId}`;
-
 // The Cloudinary public_id of a lesson poster: one fixed name per lesson too
 //   getLessonPosterPublicId("abc") → "eduway/lesson-posters/abc"
 export const getLessonPosterPublicId = (lessonId: string) => `${LESSON_POSTER_FOLDER}/${lessonId}`;
@@ -58,15 +54,15 @@ export const getLessonPosterPublicId = (lessonId: string) => `${LESSON_POSTER_FO
 //   getCourseThumbnailPublicId("abc") → "eduway/course-thumbnails/abc-1793468535123"
 export const getCourseThumbnailPublicId = (courseId: string) => `${COURSE_THUMBNAIL_FOLDER}/${courseId}-${Date.now()}`;
 
-// The Cloudinary public_id of a course preview video: one fixed name per course
-//   getCoursePreviewPublicId("abc") → "eduway/course-previews/abc"
-export const getCoursePreviewPublicId = (courseId: string) => `${COURSE_PREVIEW_FOLDER}/${courseId}`;
-
-// A picture from a lesson video (the preview, when the teacher has no poster). The video itself is played
-// ONLY from its HLS link (hls_url), never from the uploaded MP4.
-// version (video_version) changes with every upload → the browser never shows an old picture after "Replace".
-//   getLessonVideoThumbnailUrl("abc", 1792908224512) → the picture at second 1 of the video, as a .jpg
-const CLOUDINARY_VIDEO_BASE = `https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/video/upload`;
-
-export const getLessonVideoThumbnailUrl = (lessonId: string, version: number | null) =>
-    `${CLOUDINARY_VIDEO_BASE}/so_1/v${version ?? 1}/${getLessonVideoPublicId(lessonId)}.jpg`;
+// A quick check of a picked video before the upload (the server checks it again) → the problem, or null
+//   getVideoFileError(file) → "The video must be 2 GB or less" | null
+export const getVideoFileError = (file: File) => {
+    const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
+    if (!LESSON_VIDEO_FORMATS.includes(extension)) {
+        return `Please select a supported video format: ${LESSON_VIDEO_FORMATS.join(", ").toUpperCase()}`;
+    }
+    if (file.size > MAX_VIDEO_SIZE) {
+        return `The video must be ${MAX_VIDEO_SIZE / 1_000_000_000} GB or less`;
+    }
+    return null;
+};

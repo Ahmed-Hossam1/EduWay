@@ -22,8 +22,12 @@ export type PlayerSection = Pick<Section, "id" | "title" | "position"> & {
 export type CurrentLesson = Pick<Lesson, "id" | "title" | "description" | "duration_seconds" | "is_preview"> & {
     is_completed: boolean;
     can_watch: boolean;
-    // null → no video yet, or not allowed to watch. hls_url is null until the video is "ready"
-    video: Pick<LessonVideo, "public_id" | "status" | "hls_url" | "poster_url"> | null;
+    // null → no video yet, or not allowed to watch
+    video:
+        | (Pick<LessonVideo, "status" | "poster_url"> & {
+              youtube_video_id: LessonVideo["youtube_video_id"] | null; // null until the video is "ready"
+          })
+        | null;
 };
 
 // What get_lesson_player() returns (database function): everything the player page needs

@@ -2,10 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/authorization/requireAdmin";
 import {
     completeYouTubeOAuth,
-    verifyOAuthTransaction,
-    YOUTUBE_OAUTH_STATE_COOKIE,
     YouTubeIntegrationError,
 } from "@/lib/youtube/client";
+import { verifyOAuthTransaction, YOUTUBE_OAUTH_STATE_COOKIE } from "@/lib/youtube/oauthState";
 import { YouTubeOAuthErrorReason } from "@/lib/youtube/types";
 
 function clearOAuthStateCookie(response: NextResponse): NextResponse {

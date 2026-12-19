@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { deleteCloudinaryImages, deleteCloudinaryVideos } from "@/lib/cloudinary/cloudinary";
+import { deleteCloudinaryImages } from "@/lib/cloudinary/cloudinary";
+import { deleteYouTubeVideos } from "@/lib/youtube/videos";
 import { checkCourseAccess } from "@/features/teacher-courses/server/checkCourseAccess";
 
 type Params = {
@@ -26,7 +27,7 @@ export async function DELETE(_request: Request, { params }: Params) {
         // the videos + posters of all its lessons (read them BEFORE the delete)
         const { data: videos } = await supabase
             .from("lesson_videos")
-            .select("public_id, poster_public_id, lessons!inner(sections!inner(course_id))")
+            .select("youtube_video_id, poster_public_id, lessons!inner(sections!inner(course_id))")
             .eq("lessons.sections.course_id", courseId);
 
         // RLS: a teacher can delete only HIS draft courses that nobody enrolled in / bought
@@ -35,7 +36,7 @@ export async function DELETE(_request: Request, { params }: Params) {
             .delete()
             .eq("id", courseId)
             .eq("status", "draft")
-            .select("id");
+            .select("id, thumbnail_public_id, preview_video_youtube_id");
 
         if (error) throw error;
 
@@ -47,15 +48,25 @@ export async function DELETE(_request: Request, { params }: Params) {
             );
         }
 
-        // the video + poster files on Cloudinary (a lesson without a poster → null → skipped)
-        await deleteCloudinaryVideos((videos ?? []).map((video) => video.public_id));
-        await deleteCloudinaryImages(
-            (videos ?? []).map((video) => video.poster_public_id).filter((posterId) => posterId !== null),
-        );
+        // the lesson videos + the preview video on YouTube, the posters + the course image on Cloudinary
+        // (null = nothing there → skipped)
+        const course = deleted[0];
+        const youtubeIds = (videos ?? []).map((video) => video.youtube_video_id);
+        if (course.preview_video_youtube_id) youtubeIds.push(course.preview_video_youtube_id);
+        await deleteYouTubeVideos(youtubeIds).catch(logYouTubeError);
+
+        const imageIds = (videos ?? []).map((video) => video.poster_public_id).filter((posterId) => posterId !== null);
+        if (course.thumbnail_public_id) imageIds.push(course.thumbnail_public_id);
+        await deleteCloudinaryImages(imageIds);
 
         return NextResponse.json({ message: "Draft deleted" }, { status: 200 });
     } catch (error) {
         console.error("Delete draft course error:", error);
         return NextResponse.json({ message: "Something went wrong. Please try again." }, { status: 500 });
     }
+}
+
+// the channel is not connected → the videos stay on YouTube (an admin can delete them there), the delete is done
+function logYouTubeError(error: unknown) {
+    console.error("Couldn't reach YouTube to delete the videos:", error instanceof Error ? error.message : error);
 }
