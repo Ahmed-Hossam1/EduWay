@@ -1,13 +1,11 @@
 "use client";
 
-import { ImageMinus, ImagePlus } from "lucide-react";
+import { ImageMinus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CloudinaryUpload } from "@/components/shared/CloudinaryUpload";
-import { LESSON_POSTER_FORMATS, MAX_POSTER_SIZE } from "../../constants";
+import { ImageUploadButton } from "@/features/images/components/ImageUploadButton";
 import { useRemoveLessonPoster } from "../../hooks/useRemoveLessonPoster";
 import { useSaveLessonPoster } from "../../hooks/useSaveLessonPoster";
 import { CurriculumLesson } from "../../types";
-import { getLessonPosterPublicId } from "../../utils";
 
 type LessonPosterProps = {
     lesson: CurriculumLesson;
@@ -19,8 +17,7 @@ type LessonPosterProps = {
  *   no poster        → "Upload poster" (the student sees a frame of the video before playing)
  *   a poster         → "Replace poster" + "Remove poster"
  *
- * Same steps as the video: the widget asks our API to sign the upload (/api/cloudinary/sign-lesson-upload),
- * uploads the picture straight to Cloudinary, then we tell our API "uploaded" → it saves it as the poster.
+ * The picked picture is compressed in the browser, then PUT /api/lessons/:id/poster uploads + saves it.
  */
 export function LessonPoster({ lesson }: LessonPosterProps) {
     const { mutate: saveLessonPoster, isPending: isSaving } = useSaveLessonPoster();
@@ -32,41 +29,17 @@ export function LessonPoster({ lesson }: LessonPosterProps) {
     // the words on the upload button
     let uploadLabel = hasPoster ? "Replace poster" : "Upload poster";
     if (isProcessing) uploadLabel = "Waiting for the stream...";
-    if (isSaving) uploadLabel = "Saving...";
 
     return (
         <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-muted-foreground">Poster:</span>
 
-            <CloudinaryUpload
-                signatureEndpoint="/api/cloudinary/sign-lesson-upload"
-                options={{
-                    publicId: getLessonPosterPublicId(lesson.id),
-                    sources: ["local"],
-                    clientAllowedFormats: LESSON_POSTER_FORMATS,
-                    maxFileSize: MAX_POSTER_SIZE,
-                }}
-                onSuccess={(result) => {
-                    // uploaded → send its real name to our API right away (it saves it as the poster)
-                    if (result.info && typeof result.info !== "string") {
-                        saveLessonPoster({ lessonId: lesson.id, publicId: result.info.public_id });
-                    }
-                }}
-            >
-                {({ open, isLoading }) => (
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={isProcessing}
-                        isLoading={isLoading || isSaving}
-                        onClick={() => open()}
-                    >
-                        {!isSaving && <ImagePlus />}
-                        {uploadLabel}
-                    </Button>
-                )}
-            </CloudinaryUpload>
+            <ImageUploadButton
+                label={uploadLabel}
+                isUploading={isSaving}
+                disabled={isProcessing}
+                onPick={(file) => saveLessonPoster({ lessonId: lesson.id, file })}
+            />
 
             {hasPoster && (
                 <Button

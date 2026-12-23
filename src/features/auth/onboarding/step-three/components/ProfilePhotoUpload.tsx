@@ -4,7 +4,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Camera, User, X } from "lucide-react";
-import { CloudinaryUpload } from "@/components/shared/CloudinaryUpload";
+import { AVATAR_MAX_WIDTH } from "@/constants/images";
+import { ImageUploadButton } from "@/features/images/components/ImageUploadButton";
+import { useUploadImage } from "@/features/images/hooks/useUploadImage";
 import { useController } from "react-hook-form";
 import { OnboardingFormValues } from "../../schemas/onboardingSchema";
 import { FieldError } from "../../components/FieldError";
@@ -17,6 +19,13 @@ export function ProfilePhotoUpload({ className }: ProfilePhotoUploadProps) {
     // field.value = the photo link ("" = no photo). Starts with the Google / GitHub photo if he has one.
     const { field, fieldState } = useController<OnboardingFormValues, "avatarUrl">({ name: "avatarUrl" });
     const photoUrl = field.value;
+
+    // compress (400px, WebP) → upload → the link goes to the form
+    const { mutate: uploadImage, isPending: isUploading } = useUploadImage({
+        folder: "avatars",
+        maxWidth: AVATAR_MAX_WIDTH,
+        onUploaded: (url) => field.onChange(url),
+    });
 
     return (
         <div className={cn("space-y-3", className)}>
@@ -58,11 +67,10 @@ export function ProfilePhotoUpload({ className }: ProfilePhotoUploadProps) {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <CloudinaryUpload
-                            signatureEndpoint="/api/cloudinary/sign-avatar-upload"
-                            options={{ folder: "eduway/avatars", cropping: true, croppingAspectRatio: 1 }}
-                            isUploaded={Boolean(photoUrl)}
-                            onUploadSuccess={(url) => field.onChange(url)}
+                        <ImageUploadButton
+                            label={photoUrl ? "Change image" : "Upload image"}
+                            isUploading={isUploading}
+                            onPick={(file) => uploadImage(file)}
                         />
 
                         {photoUrl && (
@@ -70,6 +78,7 @@ export function ProfilePhotoUpload({ className }: ProfilePhotoUploadProps) {
                                 type="button"
                                 variant="ghost"
                                 size="sm"
+                                disabled={isUploading}
                                 onClick={() => field.onChange("")}
                                 className="gap-1.5 text-xs text-muted-foreground hover:text-destructive"
                             >
@@ -79,7 +88,7 @@ export function ProfilePhotoUpload({ className }: ProfilePhotoUploadProps) {
                         )}
                     </div>
 
-                    <p className="text-[11px] text-muted-foreground/75">Supported formats: JPG, PNG, WebP (Max 5MB)</p>
+                    <p className="text-[11px] text-muted-foreground/75">Supported formats: JPG, PNG, WebP</p>
 
                     <FieldError message={fieldState.error?.message} />
                 </div>

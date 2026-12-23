@@ -29,7 +29,7 @@ export interface Course {
     short_description: string | null;
     description: string | null;
     thumbnail_url: string | null;
-    thumbnail_public_id: string | null; // the image on Cloudinary (→ the old one is deleted when it changes)
+    thumbnail_public_id: string | null; // not used anymore (the file is found from thumbnail_url)
     preview_video_youtube_id: string | null; // the preview video on the platform YouTube channel
     preview_video_status: VideoStatus | null; // null = no preview video
     language: string;

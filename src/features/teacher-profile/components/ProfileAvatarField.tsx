@@ -3,13 +3,22 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Camera, User, X } from "lucide-react";
-import { CloudinaryUpload } from "@/components/shared/CloudinaryUpload";
+import { AVATAR_MAX_WIDTH } from "@/constants/images";
+import { ImageUploadButton } from "@/features/images/components/ImageUploadButton";
+import { useUploadImage } from "@/features/images/hooks/useUploadImage";
 import { useController } from "react-hook-form";
 import { TeacherProfileValues } from "../schemas/teacherProfileSchema";
 
 export function ProfileAvatarField() {
     const { field, fieldState } = useController<TeacherProfileValues, "avatarUrl">({ name: "avatarUrl" });
     const photoUrl = field.value;
+
+    // compress (400px, WebP) → upload → the link goes to the form
+    const { mutate: uploadImage, isPending: isUploading } = useUploadImage({
+        folder: "avatars",
+        maxWidth: AVATAR_MAX_WIDTH,
+        onUploaded: (url) => field.onChange(url),
+    });
 
     return (
         <div className="space-y-3">
@@ -51,11 +60,10 @@ export function ProfileAvatarField() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <CloudinaryUpload
-                            signatureEndpoint="/api/cloudinary/sign-avatar-upload"
-                            options={{ folder: "eduway/avatars", cropping: true, croppingAspectRatio: 1 }}
-                            isUploaded={Boolean(photoUrl)}
-                            onUploadSuccess={(url) => field.onChange(url)}
+                        <ImageUploadButton
+                            label={photoUrl ? "Change image" : "Upload image"}
+                            isUploading={isUploading}
+                            onPick={(file) => uploadImage(file)}
                         />
 
                         {photoUrl && (
@@ -63,6 +71,7 @@ export function ProfileAvatarField() {
                                 type="button"
                                 variant="ghost"
                                 size="sm"
+                                disabled={isUploading}
                                 onClick={() => field.onChange("")}
                                 className="gap-1.5 text-xs text-muted-foreground hover:text-destructive"
                             >
@@ -72,7 +81,7 @@ export function ProfileAvatarField() {
                         )}
                     </div>
 
-                    <p className="text-[11px] text-muted-foreground/75">Supported formats: JPG, PNG, WebP (Max 5MB)</p>
+                    <p className="text-[11px] text-muted-foreground/75">Supported formats: JPG, PNG, WebP</p>
 
                     {fieldState.error?.message && (
                         <p className="text-xs text-destructive">{fieldState.error.message}</p>

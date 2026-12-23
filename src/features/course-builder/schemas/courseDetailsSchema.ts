@@ -16,7 +16,8 @@ export const courseDetailsSchema = z.object({
     title: courseTitleSchema,
     shortDescription: z.string().trim().max(200, "The short description should be at most 200 characters long"),
     description: z.string().trim().max(5000, "The description should be at most 5000 characters long"),
-    thumbnailUrl: z.union([z.literal(""), z.url("Upload the image again")]),
+    // "" = no image | an uploaded image (https://...) | a picture of the site itself ("/images/course-web-dev.jpg")
+    thumbnailUrl: z.union([z.literal(""), z.string().startsWith("/images/"), z.url("Upload the image again")]),
     language: z.enum(COURSE_LANGUAGES, { error: "Choose a language" }),
     level: z.enum(coursesLevelValues, { error: "Choose a level" }),
     learningOutcomes: z.array(listItem).max(MAX_LIST_ITEMS, `Up to ${MAX_LIST_ITEMS} lines`),

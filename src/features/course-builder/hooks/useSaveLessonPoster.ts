@@ -1,20 +1,25 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { COURSE_IMAGE_MAX_WIDTH } from "@/constants/images";
 import { getErrorMessage } from "@/lib/axios/getErrorMessage";
+import { compressImage } from "@/lib/utils";
 import { saveLessonPosterService } from "../services/curriculum";
 
 /**
- * Called by itself right after the picture is uploaded to Cloudinary: save it as the lesson poster.
+ * Compress the picked picture in the browser, then upload it + save it as the lesson poster (one step).
  * The curriculum comes from the server (not React Query) → router.refresh() asks for it again.
  *
- *   saveLessonPoster({ lessonId, publicId }); // publicId = the name Cloudinary gave back after the upload
+ *   saveLessonPoster({ lessonId, file });
  */
 export const useSaveLessonPoster = () => {
     const router = useRouter();
 
     return useMutation({
-        mutationFn: saveLessonPosterService,
+        mutationFn: async ({ lessonId, file }: { lessonId: string; file: File }) => {
+            const compressed = await compressImage(file, COURSE_IMAGE_MAX_WIDTH);
+            return await saveLessonPosterService({ lessonId, file: compressed });
+        },
 
         onSuccess: () => {
             toast.success("Poster saved");

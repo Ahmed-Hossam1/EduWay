@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { deleteCloudinaryImages } from "@/lib/cloudinary/cloudinary";
+import { deleteImages, getImagePath } from "@/lib/supabase/storage";
 import { deleteYouTubeVideos } from "@/lib/youtube/videos";
 import { checkCourseAccess } from "@/features/teacher-courses/server/checkCourseAccess";
 
@@ -36,7 +36,7 @@ export async function DELETE(_request: Request, { params }: Params) {
             .delete()
             .eq("id", courseId)
             .eq("status", "draft")
-            .select("id, thumbnail_public_id, preview_video_youtube_id");
+            .select("id, thumbnail_url, preview_video_youtube_id");
 
         if (error) throw error;
 
@@ -48,16 +48,15 @@ export async function DELETE(_request: Request, { params }: Params) {
             );
         }
 
-        // the lesson videos + the preview video on YouTube, the posters + the course image on Cloudinary
+        // the lesson videos + the preview video on YouTube, the posters + the course image in the storage
         // (null = nothing there → skipped)
         const course = deleted[0];
         const youtubeIds = (videos ?? []).map((video) => video.youtube_video_id);
         if (course.preview_video_youtube_id) youtubeIds.push(course.preview_video_youtube_id);
         await deleteYouTubeVideos(youtubeIds).catch(logYouTubeError);
 
-        const imageIds = (videos ?? []).map((video) => video.poster_public_id).filter((posterId) => posterId !== null);
-        if (course.thumbnail_public_id) imageIds.push(course.thumbnail_public_id);
-        await deleteCloudinaryImages(imageIds);
+        const posterPaths = (videos ?? []).map((video) => video.poster_public_id);
+        await deleteImages(supabase, [...posterPaths, getImagePath(course.thumbnail_url)]);
 
         return NextResponse.json({ message: "Draft deleted" }, { status: 200 });
     } catch (error) {

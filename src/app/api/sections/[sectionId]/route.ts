@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/supabase/requireUser";
-import { deleteCloudinaryImages } from "@/lib/cloudinary/cloudinary";
+import { deleteImages } from "@/lib/supabase/storage";
 import { deleteYouTubeVideos } from "@/lib/youtube/videos";
 import { titleSchema } from "@/features/course-builder/schemas/curriculumSchemas";
 
@@ -68,10 +68,11 @@ export async function DELETE(_request: Request, { params }: Params) {
         if (error) throw error;
         if (deleted.length === 0) return NextResponse.json({ message: "Section not found" }, { status: 404 });
 
-        // 3- the videos on YouTube + the posters on Cloudinary (a lesson without a poster → null → skipped)
+        // 3- the videos on YouTube + the posters in the storage (a lesson without a poster → null → skipped)
         await deleteYouTubeVideos((videos ?? []).map((video) => video.youtube_video_id)).catch(logYouTubeError);
-        await deleteCloudinaryImages(
-            (videos ?? []).map((video) => video.poster_public_id).filter((posterId) => posterId !== null),
+        await deleteImages(
+            supabase,
+            (videos ?? []).map((video) => video.poster_public_id),
         );
 
         return NextResponse.json({ message: "Section deleted" }, { status: 200 });

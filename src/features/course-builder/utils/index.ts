@@ -1,10 +1,4 @@
-import {
-    COURSE_LANGUAGES,
-    COURSE_THUMBNAIL_FOLDER,
-    LESSON_POSTER_FOLDER,
-    LESSON_VIDEO_FORMATS,
-    MAX_VIDEO_SIZE,
-} from "../constants";
+import { COURSE_LANGUAGES, LESSON_VIDEO_FORMATS, MAX_VIDEO_SIZE } from "../constants";
 import { EDIT_TABS, EditTab } from "../data/editTabs";
 import { CourseDetailsValues } from "../schemas/courseDetailsSchema";
 import { CourseForEdit } from "../types";
@@ -45,14 +39,6 @@ export const moveItem = <T,>(list: T[], fromIndex: number, toIndex: number): T[]
     updated.splice(toIndex, 0, movedItem); // put it in its new place
     return updated;
 };
-
-// The Cloudinary public_id of a lesson poster: one fixed name per lesson too
-//   getLessonPosterPublicId("abc") → "eduway/lesson-posters/abc"
-export const getLessonPosterPublicId = (lessonId: string) => `${LESSON_POSTER_FOLDER}/${lessonId}`;
-
-// The Cloudinary public_id of a NEW course image (a new name every upload, see COURSE_THUMBNAIL_FOLDER)
-//   getCourseThumbnailPublicId("abc") → "eduway/course-thumbnails/abc-1793468535123"
-export const getCourseThumbnailPublicId = (courseId: string) => `${COURSE_THUMBNAIL_FOLDER}/${courseId}-${Date.now()}`;
 
 // A quick check of a picked video before the upload (the server checks it again) → the problem, or null
 //   getVideoFileError(file) → "The video must be 2 GB or less" | null

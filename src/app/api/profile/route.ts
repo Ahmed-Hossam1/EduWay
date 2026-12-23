@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/supabase/requireUser";
+import { deleteImages, getImagePath } from "@/lib/supabase/storage";
 import { teacherProfileSchema } from "@/features/teacher-profile/schemas/teacherProfileSchema";
 
 // PATCH /api/profile  → update the logged-in teacher's profile
@@ -24,7 +25,7 @@ export async function PATCH(request: NextRequest) {
         // 3 – Check the user is an approved teacher
         const { data: profile } = await supabase
             .from("profiles")
-            .select("role, status")
+            .select("role, status, avatar_url")
             .eq("id", user.id)
             .single();
 
@@ -88,6 +89,9 @@ export async function PATCH(request: NextRequest) {
 
             if (insertError) throw insertError;
         }
+
+        // 5 – A new photo → delete the old one (a Google / GitHub photo is not ours → null → skipped)
+        if (profile.avatar_url !== values.avatarUrl) await deleteImages(supabase, [getImagePath(profile.avatar_url)]);
 
         return NextResponse.json({ message: "Profile saved" }, { status: 200 });
     } catch (error) {

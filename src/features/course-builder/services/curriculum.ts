@@ -77,10 +77,14 @@ export const removeLessonVideoService = async (lessonId: string) => {
 
 // ---------- lesson posters ----------
 
-// PUT /api/lessons/:lessonId/poster  { publicId } → the picture is on Cloudinary: save it as the poster
-export const saveLessonPosterService = async ({ lessonId, publicId }: { lessonId: string; publicId: string }) => {
-    return await apiClient.put<{ message: string; posterUrl: string }>(`/lessons/${lessonId}/poster`, {
-        publicId,
+// PUT /api/lessons/:lessonId/poster  (form data: file) → uploads the picture + saves it as the poster
+export const saveLessonPosterService = async ({ lessonId, file }: { lessonId: string; file: File }) => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    // our axios sends JSON by default → a file needs form data
+    return await apiClient.put<{ message: string; posterUrl: string }>(`/lessons/${lessonId}/poster`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
     });
 };
 

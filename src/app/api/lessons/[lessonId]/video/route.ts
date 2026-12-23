@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { deleteCloudinaryImages } from "@/lib/cloudinary/cloudinary";
 import { requireUser } from "@/lib/supabase/requireUser";
+import { deleteImages } from "@/lib/supabase/storage";
 import { YouTubeIntegrationError } from "@/lib/youtube/client";
 import { isYouTubeVideoId } from "@/lib/youtube/urls";
 import { deleteYouTubeVideos, isOurVideoFor } from "@/lib/youtube/videos";
@@ -86,7 +86,7 @@ export async function PUT(request: Request, { params }: Params) {
     }
 }
 
-// DELETE /api/lessons/:lessonId/video → removes the video of the lesson + its poster (database, YouTube, Cloudinary)
+// DELETE /api/lessons/:lessonId/video → removes the video of the lesson + its poster (database, YouTube, storage)
 export async function DELETE(_request: Request, { params }: Params) {
     try {
         const { lessonId } = await params;
@@ -107,10 +107,10 @@ export async function DELETE(_request: Request, { params }: Params) {
             throw error;
         }
 
-        // the database row is gone → a failed delete on YouTube / Cloudinary is only logged
+        // the database row is gone → a failed delete on YouTube / in the storage is only logged
         const removed = data as { videoId: string | null; posterPublicId: string | null };
         if (removed.videoId) await deleteYouTubeVideos([removed.videoId]).catch(logChannelError);
-        if (removed.posterPublicId) await deleteCloudinaryImages([removed.posterPublicId]);
+        await deleteImages(supabase, [removed.posterPublicId]);
 
         return NextResponse.json({ message: "Video removed" }, { status: 200 });
     } catch (error) {

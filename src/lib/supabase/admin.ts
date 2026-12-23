@@ -6,10 +6,10 @@ import { createClient } from "@supabase/supabase-js";
  RLS does NOT apply to it => it can write anything.
  Use it ONLY on the server, and only after checking the user yourself.
 
- Used ONLY by the webhooks (/api/webhook/...): the service calls us, there is no logged-in user,
- and these database functions can be called by the server only:
-   - Stripe     → fulfill_order / fail_order   (a user can never mark his order as paid)
-   - Cloudinary → finish_video_hls             (a teacher can never mark his video as ready)
+ Used ONLY for what a user must never do himself (these can be called by the server only):
+   - Stripe webhook → fulfill_order / fail_order                     (a user can never mark his order as paid)
+   - YouTube videos → attach_lesson_video / finish_youtube_video...  (a teacher can never mark his video as ready)
+   - YouTube channel connection → the youtube_connections table      (the encrypted token)
  Everything else in the app uses the normal client: the database rules (RLS) protect the data.
 
  "server-only" => the build fails if a client component imports this file,

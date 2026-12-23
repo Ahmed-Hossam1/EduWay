@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/supabase/requireUser";
+import { deleteImages, getImagePath } from "@/lib/supabase/storage";
 import { courseDetailsSchema } from "@/features/course-builder/schemas/courseDetailsSchema";
 
 type Params = {
@@ -37,7 +38,14 @@ export async function PATCH(request: NextRequest, { params }: Params) {
         if (!auth.ok) return auth.response;
         const { supabase } = auth;
 
-        // 3- The database saves everything in ONE step (course + categories + tags + prerequisites)
+        // 3- The image of the course now (it is deleted after the save when the teacher changed it)
+        const { data: oldCourse } = await supabase
+            .from("courses")
+            .select("thumbnail_url")
+            .eq("id", courseId)
+            .maybeSingle();
+
+        // 4- The database saves everything in ONE step (course + categories + tags + prerequisites)
         //    and checks it is HIS course
         const { error } = await supabase.rpc("update_course_details", {
             p_course_id: courseId,
@@ -48,6 +56,11 @@ export async function PATCH(request: NextRequest, { params }: Params) {
             const known = DETAILS_ERRORS[error.message];
             if (known) return NextResponse.json({ message: known.message }, { status: known.status });
             throw error;
+        }
+
+        // 5- A new image → delete the old file (a picture of the site itself is not in the bucket → skipped)
+        if (oldCourse && oldCourse.thumbnail_url !== result.data.thumbnailUrl) {
+            await deleteImages(supabase, [getImagePath(oldCourse.thumbnail_url)]);
         }
 
         return NextResponse.json({ message: "Course details saved" }, { status: 200 });

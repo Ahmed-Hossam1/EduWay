@@ -94,7 +94,7 @@ export async function getYouTubeVideoState(
 }
 
 /**
- * Delete some videos from the channel. A failed delete is only logged (like the Cloudinary images):
+ * Delete some videos from the channel. A failed delete is only logged (like deleteImages):
  * the database change is already done, a leftover video must not break the request.
  * Already deleted on YouTube (404) → nothing to do.
  */

@@ -5,7 +5,7 @@ import { getErrorMessage } from "@/lib/axios/getErrorMessage";
 import { removeLessonVideoService } from "../services/curriculum";
 
 /**
- * Remove the video of a lesson (the database row + the file on Cloudinary).
+ * Remove the video of a lesson (the database row + the video on YouTube).
  * The curriculum comes from the server (not React Query) → router.refresh() asks for it again.
  *
  *   removeLessonVideo(lessonId, { onSuccess: closeDialog });

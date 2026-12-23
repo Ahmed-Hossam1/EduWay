@@ -84,7 +84,7 @@ export function CourseDetailsForm({ course, categories, prerequisiteOptions }: C
                                 />
                             ),
                         )}
-                        <ThumbnailField courseId={course.id} />
+                        <ThumbnailField />
                         {/* saved on its own (not with "Save"): uploads to YouTube right away */}
                         <CoursePreviewVideo
                             courseId={course.id}

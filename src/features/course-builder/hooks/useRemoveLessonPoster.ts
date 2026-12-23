@@ -5,7 +5,7 @@ import { getErrorMessage } from "@/lib/axios/getErrorMessage";
 import { removeLessonPosterService } from "../services/curriculum";
 
 /**
- * Remove the poster of a lesson (the database + the file on Cloudinary). The video stays.
+ * Remove the poster of a lesson (the database + the file in the storage). The video stays.
  * The curriculum comes from the server (not React Query) → router.refresh() asks for it again.
  *
  *   removeLessonPoster(lessonId);
