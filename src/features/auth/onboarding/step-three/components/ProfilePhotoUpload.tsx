@@ -10,15 +10,19 @@ import { useUploadImage } from "@/features/images/hooks/useUploadImage";
 import { useController } from "react-hook-form";
 import { OnboardingFormValues } from "../../schemas/onboardingSchema";
 import { FieldError } from "../../components/FieldError";
+import { file } from "zod";
+import { useState } from "react";
 
 interface ProfilePhotoUploadProps {
     className?: string;
 }
 
+// needs to complete the temp Image
 export function ProfilePhotoUpload({ className }: ProfilePhotoUploadProps) {
     // field.value = the photo link ("" = no photo). Starts with the Google / GitHub photo if he has one.
     const { field, fieldState } = useController<OnboardingFormValues, "avatarUrl">({ name: "avatarUrl" });
-    const photoUrl = field.value;
+    const [tempImage, setTempImage] = useState<string | null>(null)
+    const photoUrl = field.value ? field.value : tempImage;
 
     // compress (400px, WebP) → upload → the link goes to the form
     const { mutate: uploadImage, isPending: isUploading } = useUploadImage({
@@ -70,7 +74,13 @@ export function ProfilePhotoUpload({ className }: ProfilePhotoUploadProps) {
                         <ImageUploadButton
                             label={photoUrl ? "Change image" : "Upload image"}
                             isUploading={isUploading}
-                            onPick={(file) => uploadImage(file)}
+                            // onPick={(file) => uploadImage(file)}
+
+                            onPick={(file) => {
+                                const url = URL.createObjectURL(file)
+                                console.log("from pick button",url)
+                                setTempImage(url)
+                            }}
                         />
 
                         {photoUrl && (
@@ -79,7 +89,10 @@ export function ProfilePhotoUpload({ className }: ProfilePhotoUploadProps) {
                                 variant="ghost"
                                 size="sm"
                                 disabled={isUploading}
-                                onClick={() => field.onChange("")}
+                                onClick={() => {
+                                    field.onChange("")
+                                    setTempImage("")
+                                }}
                                 className="gap-1.5 text-xs text-muted-foreground hover:text-destructive"
                             >
                                 <X className="size-3.5" />
