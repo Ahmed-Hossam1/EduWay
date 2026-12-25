@@ -3,12 +3,8 @@ import { z } from "zod";
 import { requireUser } from "@/lib/supabase/requireUser";
 import { updateReviewSchema } from "@/features/reviews/schemas/reviewSchemas";
 
-type Params = {
-    params: Promise<{ reviewId: string }>;
-};
-
 // PATCH /api/reviews/:reviewId { rating?, body } → edit YOUR comment (RLS: only your own, not deleted)
-export async function PATCH(request: NextRequest, { params }: Params) {
+export async function PATCH(request: NextRequest, { params }: RouteContext<"/api/reviews/[reviewId]">) {
     try {
         const { reviewId } = await params;
         if (!z.uuid().safeParse(reviewId).success) {
@@ -51,7 +47,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 }
 
 // DELETE /api/reviews/:reviewId → the database decides: real delete, or "This comment was deleted" (has replies)
-export async function DELETE(_request: NextRequest, { params }: Params) {
+export async function DELETE(_request: NextRequest, { params }: RouteContext<"/api/reviews/[reviewId]">) {
     try {
         const { reviewId } = await params;
         if (!z.uuid().safeParse(reviewId).success) {

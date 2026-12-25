@@ -3,12 +3,8 @@ import { z } from "zod";
 import { requireUser } from "@/lib/supabase/requireUser";
 import { coursePricingSchema } from "@/features/course-builder/schemas/coursePricingSchema";
 
-type Params = {
-    params: Promise<{ courseId: string }>;
-};
-
 // PATCH /api/courses/:courseId/pricing  { price, currency } → saves the Pricing tab (price 0 = free)
-export async function PATCH(request: NextRequest, { params }: Params) {
+export async function PATCH(request: NextRequest, { params }: RouteContext<"/api/courses/[courseId]/pricing">) {
     try {
         const { courseId } = await params;
         if (!z.uuid().safeParse(courseId).success) {

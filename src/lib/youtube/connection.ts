@@ -2,26 +2,20 @@ import "server-only";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { decryptToken, encryptToken } from "./encryption";
 import {
-    SaveYouTubeConnectionInput,
     YOUTUBE_PRIMARY_CONNECTION_KEY,
     YouTubeChannelInfo,
+    YouTubeConnectionCredentials,
     YouTubeConnectionStatus,
 } from "./types";
 
 const TABLE = "youtube_connections";
-
-export type YouTubeConnectionCredentials = {
-    channelId: string;
-    channelTitle: string;
-    refreshToken: string;
-};
 
 /**
  * Persists the single platform YouTube channel connection (`connection_key = "primary"`).
  * Encrypts the refresh token before storage and avoids unnecessary DB writes if nothing changed.
  * Never returns the encrypted or decrypted refresh token.
  */
-export async function saveYouTubeConnection(input: SaveYouTubeConnectionInput): Promise<YouTubeChannelInfo> {
+export async function saveYouTubeConnection(input: YouTubeConnectionCredentials): Promise<YouTubeChannelInfo> {
     const channelId = input.channelId.trim();
     const channelTitle = input.channelTitle.trim();
     const refreshToken = input.refreshToken;

@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import Image from "next/image";
 import { Logo } from "@/components/layout/Logo";
-import { AuthHeroFeature } from "../types";
+import { IconCard } from "@/types";
 
 type AuthHeroProps = {
     imageSrc: string;
@@ -9,7 +9,7 @@ type AuthHeroProps = {
     eyebrow?: string; // the small text above the title (optional)
     title: ReactNode; // the big heading (can contain a colored <span>)
     description: string;
-    features: AuthHeroFeature[];
+    features: IconCard[];
 };
 
 /**

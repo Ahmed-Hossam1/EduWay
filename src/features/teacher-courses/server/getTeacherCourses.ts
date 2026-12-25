@@ -1,13 +1,10 @@
 import "server-only";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { TEACHER_COURSES_PAGE_SIZE, TeacherCoursesQuery } from "../schemas/teacherCoursesQuerySchema";
-import { TeacherCourse, TeacherCoursesResponse } from "../types";
+import { TeacherCoursesResponse } from "../types";
 
 // What get_teacher_courses() returns (database function): one page + how many courses match in total
-type TeacherCoursesResult = {
-    courses: TeacherCourse[];
-    totalCount: number;
-};
+type TeacherCoursesResult = Omit<TeacherCoursesResponse, "pageSize">;
 
 /**
  * Server only: one page of the logged-in teacher's courses (drafts too) after status, search and sort.

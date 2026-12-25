@@ -8,12 +8,8 @@ export const metadata: Metadata = {
     robots: { index: false },
 };
 
-type Params = {
-    params: Promise<{ courseId: string }>;
-};
-
 // /teacher/courses/[courseId]/edit/publish → the Publish tab
-export default async function EditCoursePublish({ params }: Params) {
+export default async function EditCoursePublish({ params }: PageProps<"/teacher/courses/[courseId]/edit/publish">) {
     const { courseId } = await params;
 
     const course = await getCourseForEdit(courseId); // cached: the layout asked already

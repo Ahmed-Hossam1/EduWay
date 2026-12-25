@@ -8,12 +8,8 @@ export const metadata: Metadata = {
     robots: { index: false },
 };
 
-type Params = {
-    params: Promise<{ courseId: string }>;
-};
-
 // /teacher/courses/[courseId]/edit/pricing → the Pricing tab
-export default async function EditCoursePricing({ params }: Params) {
+export default async function EditCoursePricing({ params }: PageProps<"/teacher/courses/[courseId]/edit/pricing">) {
     const { courseId } = await params;
 
     const course = await getCourseForEdit(courseId); // cached: the layout asked already

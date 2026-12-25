@@ -1,10 +1,10 @@
 import { apiClient } from "@/lib/axios/apiClient";
-import { WishlistIdsResponse } from "../types";
+import { CourseIdsResponse } from "@/features/courses/types";
 
 // The browser talks to /api/wishlist (the routes check the user and call Supabase)
 
 export const getWishlistIdsService = async (): Promise<string[]> => {
-    const response = await apiClient.get<WishlistIdsResponse>("/wishlist");
+    const response = await apiClient.get<CourseIdsResponse>("/wishlist");
     return response.courseIds;
 };
 

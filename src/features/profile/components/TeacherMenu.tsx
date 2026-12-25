@@ -10,17 +10,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { BookCopy, BookOpen, Heart, IdCard, LayoutDashboard, LogOut, Plus, ShoppingCart, UserCog, Wallet } from "lucide-react";
 import { useLogout } from "../hooks/useLogout";
-import { ProfileStatus, UserRole } from "../types";
+import { UserMenuInfo } from "../types";
 import { UserAvatar } from "./UserAvatar";
 import { UserMenuHeader } from "./UserMenuHeader";
 
-type TeacherMenuProps = {
+type TeacherMenuProps = UserMenuInfo & {
     userId: string;
-    firstName: string | null;
-    lastName: string | null;
-    avatarUrl: string | null;
-    role: UserRole;
-    status: ProfileStatus | null;
 };
 
 // The avatar menu for approved teachers: teaching first, then learning (a teacher can buy courses too)

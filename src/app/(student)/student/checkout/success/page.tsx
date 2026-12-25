@@ -8,13 +8,9 @@ export const metadata = {
     robots: { index: false }, // a private page => Google shouldn't show it
 };
 
-type Params = {
-    searchParams: Promise<{ session_id?: string | string[] }>;
-};
-
 // Stripe sends the user here after paying: /student/checkout/success?session_id=cs_test_...
 // Protected in proxy.ts (/student) => only logged-in users get here
-export default async function CheckoutSuccess({ searchParams }: Params) {
+export default async function CheckoutSuccess({ searchParams }: PageProps<"/student/checkout/success">) {
     const { session_id: sessionId } = await searchParams;
     if (typeof sessionId !== "string") redirect("/cart");
 

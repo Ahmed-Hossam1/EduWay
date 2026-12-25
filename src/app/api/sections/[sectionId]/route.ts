@@ -5,12 +5,8 @@ import { deleteImages } from "@/lib/supabase/storage";
 import { deleteYouTubeVideos } from "@/lib/youtube/videos";
 import { titleSchema } from "@/features/course-builder/schemas/curriculumSchemas";
 
-type Params = {
-    params: Promise<{ sectionId: string }>;
-};
-
 // PATCH /api/sections/:sectionId  { title } → renames the section
-export async function PATCH(request: NextRequest, { params }: Params) {
+export async function PATCH(request: NextRequest, { params }: RouteContext<"/api/sections/[sectionId]">) {
     try {
         const { sectionId } = await params;
         if (!z.uuid().safeParse(sectionId).success) {
@@ -45,7 +41,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 }
 
 // DELETE /api/sections/:sectionId → deletes the section, its lessons, their videos and posters (the course numbers update by trigger)
-export async function DELETE(_request: Request, { params }: Params) {
+export async function DELETE(_request: Request, { params }: RouteContext<"/api/sections/[sectionId]">) {
     try {
         const { sectionId } = await params;
         if (!z.uuid().safeParse(sectionId).success) {

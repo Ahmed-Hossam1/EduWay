@@ -3,10 +3,6 @@ import { z } from "zod";
 import { requireUser } from "@/lib/supabase/requireUser";
 import { reorderSchema, titleSchema } from "@/features/course-builder/schemas/curriculumSchemas";
 
-type Params = {
-    params: Promise<{ sectionId: string }>;
-};
-
 // add_lesson() errors → status + what the teacher reads
 const ADD_ERRORS: Record<string, { status: number; message: string }> = {
     INVALID_TITLE: { status: 400, message: "The title should be 1 to 150 characters long" },
@@ -14,7 +10,7 @@ const ADD_ERRORS: Record<string, { status: number; message: string }> = {
 };
 
 // POST /api/sections/:sectionId/lessons  { title } → the new lesson (at the end of the section)
-export async function POST(request: NextRequest, { params }: Params) {
+export async function POST(request: NextRequest, { params }: RouteContext<"/api/sections/[sectionId]/lessons">) {
     try {
         const { sectionId } = await params;
         if (!z.uuid().safeParse(sectionId).success) {
@@ -51,7 +47,7 @@ export async function POST(request: NextRequest, { params }: Params) {
 }
 
 // PATCH /api/sections/:sectionId/lessons  { ids: [lessonId, ...] } → the lessons of the section in this new order
-export async function PATCH(request: NextRequest, { params }: Params) {
+export async function PATCH(request: NextRequest, { params }: RouteContext<"/api/sections/[sectionId]/lessons">) {
     try {
         const { sectionId } = await params;
         if (!z.uuid().safeParse(sectionId).success) {

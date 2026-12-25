@@ -6,4 +6,4 @@
  * isPickedImage("blob:http://localhost:3000/3f1c...")     // true  → upload it on save
  * isPickedImage("https://xyz.supabase.co/.../1.webp")     // false → already uploaded
  */
-export const isPickedImage = (url: string) => url.startsWith("blob:");
+export const isPickedImage = (url: string | null) => url?.startsWith("blob:");

@@ -10,12 +10,8 @@ export const metadata: Metadata = {
     robots: { index: false },
 };
 
-type Params = {
-    params: Promise<{ courseId: string }>;
-};
-
 // /teacher/courses/[courseId]/edit → the Details tab
-export default async function EditCourseDetails({ params }: Params) {
+export default async function EditCourseDetails({ params }: PageProps<"/teacher/courses/[courseId]/edit">) {
     const { courseId } = await params;
 
     // the course is cached (the layout asked already) + the 2 option lists at the same time

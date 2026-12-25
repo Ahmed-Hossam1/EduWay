@@ -1,7 +1,7 @@
 import { BarChart3, GraduationCap, Users } from "lucide-react";
-import { AuthHeroFeature } from "../../shared/types";
+import { IconCard } from "@/types";
 
-export const loginFeaturesData: AuthHeroFeature[] = [
+export const loginFeaturesData: IconCard[] = [
     {
         title: "Learn Anytime",
         description: "Access courses at your own pace.",

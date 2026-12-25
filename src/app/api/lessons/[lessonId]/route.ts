@@ -5,12 +5,8 @@ import { deleteImages } from "@/lib/supabase/storage";
 import { deleteYouTubeVideos } from "@/lib/youtube/videos";
 import { lessonSchema } from "@/features/course-builder/schemas/curriculumSchemas";
 
-type Params = {
-    params: Promise<{ lessonId: string }>;
-};
-
 // PATCH /api/lessons/:lessonId  { title, description, isPreview } → saves the lesson dialog
-export async function PATCH(request: NextRequest, { params }: Params) {
+export async function PATCH(request: NextRequest, { params }: RouteContext<"/api/lessons/[lessonId]">) {
     try {
         const { lessonId } = await params;
         if (!z.uuid().safeParse(lessonId).success) {
@@ -52,7 +48,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 }
 
 // DELETE /api/lessons/:lessonId → deletes the lesson + its video + its poster (the course numbers update by trigger)
-export async function DELETE(_request: Request, { params }: Params) {
+export async function DELETE(_request: Request, { params }: RouteContext<"/api/lessons/[lessonId]">) {
     try {
         const { lessonId } = await params;
         if (!z.uuid().safeParse(lessonId).success) {

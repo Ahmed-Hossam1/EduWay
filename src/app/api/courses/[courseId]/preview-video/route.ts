@@ -6,10 +6,6 @@ import { isYouTubeVideoId } from "@/lib/youtube/urls";
 import { deleteYouTubeVideos, isOurVideoFor } from "@/lib/youtube/videos";
 import { attachCoursePreviewVideo } from "@/features/course-builder/server/youtubeVideos";
 
-type Params = {
-    params: Promise<{ courseId: string }>;
-};
-
 // attach_course_preview_video() / remove_course_preview_video() errors → status + what the teacher reads
 const PREVIEW_ERRORS: Record<string, { status: number; message: string }> = {
     NOT_APPROVED_TEACHER: { status: 403, message: "Only approved teachers can manage videos" },
@@ -27,7 +23,7 @@ const savePreviewSchema = z.object({
  * → { status: "processing" }   (GET /preview-video/status makes it "ready")
  * We NEVER trust the id from the browser: the server asks YouTube if the video is ours and made for THIS course.
  */
-export async function PUT(request: Request, { params }: Params) {
+export async function PUT(request: Request, { params }: RouteContext<"/api/courses/[courseId]/preview-video">) {
     try {
         const { courseId } = await params;
         if (!z.uuid().safeParse(courseId).success) {
@@ -92,7 +88,7 @@ export async function PUT(request: Request, { params }: Params) {
 }
 
 // DELETE /api/courses/:courseId/preview-video → removes the preview video (database + YouTube)
-export async function DELETE(_request: Request, { params }: Params) {
+export async function DELETE(_request: Request, { params }: RouteContext<"/api/courses/[courseId]/preview-video">) {
     try {
         const { courseId } = await params;
         if (!z.uuid().safeParse(courseId).success) {

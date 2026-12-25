@@ -2,10 +2,10 @@ import { Logo } from "@/components/layout/Logo";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { UserAvatarInfo } from "@/features/profile/types";
 import { ReactNode } from "react";
 
-type TeacherNavbarProps = {
-    firstName: string | null;
+type TeacherNavbarProps = Pick<UserAvatarInfo, "firstName"> & {
     notifications: ReactNode; // the @notifications slot (the bell)
 };
 

@@ -24,17 +24,8 @@ export type YouTubeConnectionStatus =
           channel: null;
       };
 
-export type YouTubeConnectionRow = {
-    id: string;
-    connection_key: string;
-    channel_id: string | null;
-    channel_title: string | null;
-    encrypted_refresh_token: string;
-    created_at: string;
-    updated_at: string;
-};
-
-export type SaveYouTubeConnectionInput = {
+// The connected channel + its key (server only: the refresh token never goes to the browser)
+export type YouTubeConnectionCredentials = {
     channelId: string;
     channelTitle: string;
     refreshToken: string;

@@ -3,14 +3,10 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useUrlSearchParams } from "@/hooks/useUrlSearchParams";
 import { cn } from "@/lib/utils";
-
-type SortOption = {
-    value: string;
-    label: string;
-};
+import { LabeledOption } from "@/types";
 
 type UrlSortSelectProps = {
-    options: SortOption[];
+    options: LabeledOption[];
     defaultValue: string; // the value when ?sort is not in the URL (same default as the page schema)
     label: string; // for screen readers: "Sort courses"
     className?: string;

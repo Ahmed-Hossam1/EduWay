@@ -2,12 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/supabase/requireUser";
 
-type Params = {
-    params: Promise<{ courseId: string }>;
-};
-
 // DELETE /api/cart/:courseId → removes the course from the logged-in user's cart
-export async function DELETE(_request: Request, { params }: Params) {
+export async function DELETE(_request: Request, { params }: RouteContext<"/api/cart/[courseId]">) {
     try {
         const { courseId } = await params;
         if (!z.uuid().safeParse(courseId).success) {

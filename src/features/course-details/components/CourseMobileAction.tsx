@@ -2,16 +2,10 @@
 import { EnrollButton } from "@/features/enrollments/components/EnrollButton";
 import { useIsCourseOwner } from "@/features/enrollments/hooks/useIsCourseOwner";
 import { CourseOwnerNotice } from "@/features/enrollments/components/CourseOwnerNotice";
-
-type CourseMobileActionProps = {
-    courseId: string;
-    courseSlug: string;
-    price: number;
-    instructorId: string;
-};
+import { CoursePurchaseInfo } from "@/features/enrollments/types";
 
 // The button of the mobile bar: "Enroll" for everyone, "Go to dashboard" for the course teacher
-export function CourseMobileAction({ courseId, courseSlug, price, instructorId }: CourseMobileActionProps) {
+export function CourseMobileAction({ courseId, courseSlug, price, instructorId }: CoursePurchaseInfo) {
     const isOwner = useIsCourseOwner(instructorId);
 
     if (isOwner) {

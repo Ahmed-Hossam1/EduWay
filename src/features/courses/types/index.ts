@@ -1,5 +1,5 @@
 import { LucideIcon } from "lucide-react";
-import { Profile } from "@/features/profile/types";
+import { ProfileIdentity } from "@/features/profile/types";
 import { CategoryRow } from "@/features/categories/types";
 import { YouTubeVideoStatus } from "@/lib/youtube/types";
 import {
@@ -88,9 +88,6 @@ export interface LessonVideo {
     updated_at: string;
 }
 
-// The teacher of a course (on the cards and the course page)
-export type CourseInstructor = Pick<Profile, "id" | "first_name" | "last_name" | "avatar_url">;
-
 // What the course cards receive (lists: courses, cart, wishlist, home, instructor page...)
 export type CourseCard = Pick<
     Course,
@@ -110,9 +107,14 @@ export type CourseCard = Pick<
     | "rating_avg"
     | "rating_count"
 > & {
-    instructor: CourseInstructor;
+    instructor: ProfileIdentity;
     categories: CategoryRow[];
 };
+
+// GET /api/cart, /api/wishlist, /api/enrollments → only the ids (light): enough for the buttons and the Navbar count
+export interface CourseIdsResponse {
+    courseIds: string[];
+}
 
 // Response of getCourses() (one page of courses + what the pagination needs)
 export interface CoursesResponse {
@@ -134,11 +136,6 @@ export interface FilterGroup {
     id: string;
     title: string;
     options: FilterOption[];
-}
-
-export interface SortOption {
-    value: CourseSort;
-    label: string;
 }
 
 export interface HeroStat {

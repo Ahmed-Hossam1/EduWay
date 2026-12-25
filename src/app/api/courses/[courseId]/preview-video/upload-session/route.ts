@@ -6,16 +6,12 @@ import { YouTubeIntegrationError } from "@/lib/youtube/client";
 import { createResumableUploadSession } from "@/lib/youtube/upload";
 import { videoUploadSessionSchema } from "@/features/course-builder/schemas/videoUploadSchema";
 
-type Params = {
-    params: Promise<{ courseId: string }>;
-};
-
 /**
  * POST /api/courses/:courseId/preview-video/upload-session  { fileName, fileSize, mimeType } → { uploadUrl }
  * Opens a resumable upload on the platform YouTube channel for THIS course's preview (Unlisted + the course tag).
  * The browser then sends the file pieces to uploadUrl directly, and PUT /preview-video { videoId } at the end.
  */
-export async function POST(request: Request, { params }: Params) {
+export async function POST(request: Request, { params }: RouteContext<"/api/courses/[courseId]/preview-video/upload-session">) {
     try {
         const { courseId } = await params;
         if (!z.uuid().safeParse(courseId).success) {

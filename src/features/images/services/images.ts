@@ -1,7 +1,8 @@
+import { FormImageFolder } from "@/constants/images";
 import { apiClient } from "@/lib/axios/apiClient";
 
 // POST /api/images  (form data) → { url } the public link of the uploaded image
-export const uploadImageService = async ({ folder, file }: { folder: "avatars" | "courses"; file: File }) => {
+export const uploadImageService = async ({ folder, file }: { folder: FormImageFolder; file: File }) => {
     const formData = new FormData();
     formData.append("folder", folder);
     formData.append("file", file);

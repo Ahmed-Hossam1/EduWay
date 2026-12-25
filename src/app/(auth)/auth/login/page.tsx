@@ -7,13 +7,9 @@ export const metadata = {
     description: "Sign in to your EduWay account and continue your learning journey.",
 };
 
-type Params = {
-    searchParams: Promise<{ error?: string }>;
-};
-
 // Google / GitHub sign-in errors have their own page: /auth/oauth-error
 // ?error=confirm_link_expired → an old / used confirm-signup link (from /api/auth/confirm)
-export default async function LoginPage({ searchParams }: Params) {
+export default async function LoginPage({ searchParams }: PageProps<"/auth/login">) {
     const { error } = await searchParams;
 
     return (

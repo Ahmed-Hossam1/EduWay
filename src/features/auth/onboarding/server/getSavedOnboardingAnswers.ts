@@ -1,24 +1,6 @@
 import "server-only";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-
-// What we saved the last time he sent the onboarding (instructor_profiles + certifications)
-export type SavedOnboardingAnswers = {
-    instructor: {
-        headline: string | null;
-        bio: string | null;
-        category_id: string | null;
-        experience_level: string | null;
-        skills: string[] | null;
-        teaching_languages: string[] | null;
-        university: string | null;
-        company: string | null;
-        linkedin_url: string | null;
-        website_url: string | null;
-        github_url: string | null;
-        twitter_url: string | null;
-    } | null; // null = he never sent the onboarding
-    certifications: { name: string; issuer: string | null; year: number | null }[];
-};
+import { SavedOnboardingAnswers } from "../types";
 
 /**
  * Server only: his old onboarding answers, so "Apply again" opens the form already filled

@@ -1,8 +1,7 @@
 import { BookCopy, ExternalLink, IdCard, LayoutDashboard, LucideIcon, SquarePlus, Star, Users, Wallet } from "lucide-react";
+import { NavItem } from "@/types";
 
-export type TeacherNavItem = {
-    label: string;
-    href: string;
+export type TeacherNavItem = NavItem & {
     icon: LucideIcon;
 };
 

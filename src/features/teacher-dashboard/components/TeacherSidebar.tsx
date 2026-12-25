@@ -24,14 +24,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { UserAvatar } from "@/features/profile/components/UserAvatar";
 import { useLogout } from "@/features/profile/hooks/useLogout";
+import { UserAvatarInfo } from "@/features/profile/types";
 import { getFullName } from "@/lib/format";
 import { teacherNav } from "../data/teacherNav";
 
-type TeacherSidebarProps = {
+type TeacherSidebarProps = UserAvatarInfo & {
     userId: string;
-    firstName: string | null;
-    lastName: string | null;
-    avatarUrl: string | null;
 };
 
 /**

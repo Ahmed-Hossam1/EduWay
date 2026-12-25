@@ -1,10 +1,10 @@
 import { Award, Languages } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { InstructorProfile } from "../types";
+import { InstructorPublicProfile } from "../types";
 
 type InstructorAboutProps = {
-    profile: InstructorProfile | null;
+    profile: InstructorPublicProfile | null;
 };
 
 // Bio, skills, languages and certifications — every block hides itself when empty

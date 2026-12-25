@@ -3,10 +3,6 @@ import { z } from "zod";
 import { requireUser } from "@/lib/supabase/requireUser";
 import { PublishResult } from "@/features/course-builder/types";
 
-type Params = {
-    params: Promise<{ courseId: string }>;
-};
-
 // publish_course() errors → status + what the teacher reads
 const PUBLISH_ERRORS: Record<string, { status: number; message: string }> = {
     NOT_FOUND: { status: 404, message: "Course not found" },
@@ -15,7 +11,7 @@ const PUBLISH_ERRORS: Record<string, { status: number; message: string }> = {
 };
 
 // POST /api/courses/:courseId/publish → { published: true, missing: [] } | 400 { message, missing }
-export async function POST(_request: Request, { params }: Params) {
+export async function POST(_request: Request, { params }: RouteContext<"/api/courses/[courseId]/publish">) {
     try {
         const { courseId } = await params;
         if (!z.uuid().safeParse(courseId).success) {

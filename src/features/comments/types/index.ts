@@ -1,10 +1,7 @@
-import { Profile } from "@/features/profile/types";
+import { ProfileIdentity } from "@/features/profile/types";
 import { COMMENT_SORTS } from "../constants";
 
 export type CommentSort = (typeof COMMENT_SORTS)[number]; // "newest" | "oldest"
-
-// The person who wrote a comment (only the name + photo come out of the private profile)
-export type CommentAuthor = Pick<Profile, "id" | "first_name" | "last_name" | "avatar_url">;
 
 /**
  * One comment + every reply under it (the database builds the tree).
@@ -18,7 +15,7 @@ export interface CommentNode {
     isEdited: boolean;
     isMine: boolean;
     isInstructor: boolean; // the teacher of the course → "Instructor" badge
-    author: CommentAuthor | null; // null when deleted
+    author: ProfileIdentity | null; // null when deleted
     replies: CommentNode[];
     repliesCount?: number; // top level only: every reply under it (all levels) → "View 3 replies"
 }

@@ -6,16 +6,12 @@ import { YouTubeIntegrationError } from "@/lib/youtube/client";
 import { createResumableUploadSession } from "@/lib/youtube/upload";
 import { videoUploadSessionSchema } from "@/features/course-builder/schemas/videoUploadSchema";
 
-type Params = {
-    params: Promise<{ lessonId: string }>;
-};
-
 /**
  * POST /api/lessons/:lessonId/video/upload-session  { fileName, fileSize, mimeType } → { uploadUrl }
  * Opens a resumable upload on the platform YouTube channel for THIS lesson (Unlisted + the lesson tag).
  * The browser then sends the file pieces to uploadUrl directly, and PUT /video { videoId } at the end.
  */
-export async function POST(request: Request, { params }: Params) {
+export async function POST(request: Request, { params }: RouteContext<"/api/lessons/[lessonId]/video/upload-session">) {
     try {
         const { lessonId } = await params;
         if (!z.uuid().safeParse(lessonId).success) {

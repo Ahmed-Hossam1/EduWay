@@ -4,16 +4,8 @@ import { LessonPlayerPage } from "@/features/learn/LessonPlayerPage";
 import { getLessonPlayer } from "@/features/learn/server/getLessonPlayer";
 import { LESSON_TABS } from "@/features/learn/types";
 
-type Params = {
-    params: Promise<{ slug: string; lessonId: string }>;
-};
-
-type PageSearchParams = {
-    searchParams: Promise<{ tab?: string }>;
-};
-
 // "What is React? · React for Beginners"
-export async function generateMetadata({ params }: Params): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/learn/[slug]/[lessonId]">): Promise<Metadata> {
     const { slug, lessonId } = await params;
     const player = await getLessonPlayer(slug, lessonId); // cached → the page doesn't ask again
 
@@ -26,7 +18,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 // /learn/[slug]/[lessonId] → the lesson player (proxy.ts: /learn needs a login)
-export default async function LessonPlayer({ params, searchParams }: Params & PageSearchParams) {
+export default async function LessonPlayer({ params, searchParams }: PageProps<"/learn/[slug]/[lessonId]">) {
     const { slug, lessonId } = await params;
     const { tab } = await searchParams;
 

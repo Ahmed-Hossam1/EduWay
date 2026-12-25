@@ -6,12 +6,8 @@ import { getInstructorById } from "@/features/instructor-details/server/getInstr
 import { getInstructorCourses } from "@/features/instructor-details/server/getInstructorCourses";
 import { getInstructorStats } from "@/features/instructor-details/server/getInstructorStats";
 
-type Params = {
-    params: Promise<{ id: string }>;
-};
-
 // SEO: "Ahmed Hossam — Software Engineer & Online Instructor | EduWay"
-export async function generateMetadata({ params }: Params): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/instructors/[id]">): Promise<Metadata> {
     const { id } = await params;
     const instructor = await getInstructorById(id); // cached =>  the page doesn't ask again
 
@@ -37,7 +33,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     };
 }
 
-export default async function Instructor({ params }: Params) {
+export default async function Instructor({ params }: PageProps<"/instructors/[id]">) {
     const { id } = await params;
 
     // 1- The teacher: we wait, because we need him for the 404 and the whole page

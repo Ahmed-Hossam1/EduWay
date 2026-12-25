@@ -11,20 +11,12 @@ import {
 import { BookOpen, ClipboardList, GraduationCap, Heart, LogOut, Receipt, ShoppingCart, UserCog } from "lucide-react";
 import { getAuthRedirectRoute } from "@/features/auth/shared/utils/getAuthRedirectRoute";
 import { useLogout } from "../hooks/useLogout";
-import { ProfileStatus, UserRole } from "../types";
+import { UserMenuInfo } from "../types";
 import { UserAvatar } from "./UserAvatar";
 import { UserMenuHeader } from "./UserMenuHeader";
 
-type StudentMenuProps = {
-    firstName: string | null;
-    lastName: string | null;
-    avatarUrl: string | null;
-    role: UserRole;
-    status: ProfileStatus | null;
-};
-
 // The avatar menu for students (and every user who is not an approved teacher)
-export function StudentMenu({ firstName, lastName, avatarUrl, role, status }: StudentMenuProps) {
+export function StudentMenu({ firstName, lastName, avatarUrl, role, status }: UserMenuInfo) {
     const { mutate: logout } = useLogout();
 
     // A teacher who is not approved yet → a link to his application page

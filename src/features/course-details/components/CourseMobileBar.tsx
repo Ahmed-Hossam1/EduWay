@@ -1,12 +1,9 @@
 import { CourseMobileAction } from "./CourseMobileAction";
 import { formatPrice } from "@/features/courses/utils/format";
+import { CoursePurchaseInfo } from "@/features/enrollments/types";
 
-type CourseMobileBarProps = {
-    courseId: string;
-    courseSlug: string;
-    price: number;
+type CourseMobileBarProps = CoursePurchaseInfo & {
     currency: string;
-    instructorId: string;
 };
 
 // Small screens: price + Enroll always visible at the bottom

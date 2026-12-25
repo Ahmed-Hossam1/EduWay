@@ -2,12 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/supabase/requireUser";
 
-type Params = {
-    params: Promise<{ notificationId: string }>;
-};
-
 // POST /api/notifications/:notificationId/read → this notification becomes read (a click on it in the bell)
-export async function POST(_request: NextRequest, { params }: Params) {
+export async function POST(_request: NextRequest, { params }: RouteContext<"/api/notifications/[notificationId]/read">) {
     try {
         const { notificationId } = await params;
         if (!z.uuid().safeParse(notificationId).success) {

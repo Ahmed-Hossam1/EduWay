@@ -2,10 +2,6 @@ import { LessonPlayerPage } from "@/features/learn/LessonPlayerPage";
 import { StudentViewModal } from "@/features/learn/components/StudentViewModal";
 import { getLessonPlayer } from "@/features/learn/server/getLessonPlayer";
 
-type Params = {
-    params: Promise<{ slug: string; lessonId: string }>;
-};
-
 /**
  * Inside the "View as student" modal: a click on another lesson (curriculum / Next / Previous)
  * is intercepted too → the modal stays open and shows that lesson.
@@ -18,7 +14,7 @@ type Params = {
  * → Next.js leaves the modal and opens the full /learn page.
  * (the loading.tsx of [slug] covers this page too)
  */
-export default async function StudentViewOfLesson({ params }: Params) {
+export default async function StudentViewOfLesson({ params }: PageProps<"/learn/[slug]/[lessonId]">) {
     const { slug, lessonId } = await params;
     const player = await getLessonPlayer(slug, lessonId);
 

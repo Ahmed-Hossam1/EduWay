@@ -1,23 +1,13 @@
-import { LucideIcon } from "lucide-react";
+import { IconCard, IconInputConfig } from "@/types";
 
-export interface ContactInfoItem {
+// One way to reach us: email, phone, address...
+export type ContactInfoItem = IconCard & {
     id: string;
-    title: string;
     value: string;
-    description: string;
     href?: string;
-    icon: LucideIcon;
-}
+};
 
-export interface ContactFormField {
-    name: "fullName" | "email" | "subject";
-    id: string;
-    label: string;
-    type: string;
-    placeholder: string;
-    icon: LucideIcon;
-    halfWidth?: boolean;
-}
+export type ContactFormField = IconInputConfig<"fullName" | "email" | "subject">;
 
 export interface ContactFaq {
     id: string;

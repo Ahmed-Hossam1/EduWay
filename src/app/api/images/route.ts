@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { FORM_IMAGE_FOLDERS } from "@/constants/images";
 import { requireUser } from "@/lib/supabase/requireUser";
 import { getImageFileError, uploadImage } from "@/lib/supabase/storage";
 
 // The images that belong to a FORM: uploaded when the user saves the form, just before the form itself.
 // (a lesson poster has its own route: it is uploaded + saved in one step)
-const folderSchema = z.enum(["avatars", "courses"]);
+const folderSchema = z.enum(FORM_IMAGE_FOLDERS);
 
 /**
  * POST /api/images  (form data: folder + file) → { url }

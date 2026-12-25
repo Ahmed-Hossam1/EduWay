@@ -1,5 +1,6 @@
 import { formatMoney, getFullName } from "@/lib/format";
-import { CourseBadge, CourseInstructor } from "../types";
+import { ProfileIdentity } from "@/features/profile/types";
+import { CourseBadge } from "../types";
 import { courseLevelOptions } from "../data";
 
 // 14820 => "4h 7m"   |   2700 => "45m"
@@ -29,7 +30,7 @@ export const formatCompactNumber = (value: number) =>
 export const formatPrice = (price: number, currency: string) => (price === 0 ? "Free" : formatMoney(price, currency));
 
 // { first_name: "Ahmed", last_name: "Emad" } => "Ahmed Emad"
-export const getInstructorName = (instructor: Pick<CourseInstructor, "first_name" | "last_name">) =>
+export const getInstructorName = (instructor: Pick<ProfileIdentity, "first_name" | "last_name">) =>
     getFullName(instructor.first_name, instructor.last_name, "EduWay Instructor");
 
 // "beginner" => "Beginner" (the labels of courseLevelOptions: the filters use the same ones)

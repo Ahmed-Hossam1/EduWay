@@ -3,14 +3,10 @@
 import { useEffect } from "react";
 import { BellOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-type NotificationsErrorProps = {
-    error: Error & { digest?: string };
-    reset: () => void;
-};
+import { ErrorPageProps } from "@/types";
 
 // The notifications failed → ONLY the bell shows it (a click tries again), the dashboard keeps working
-export default function NotificationsError({ error, reset }: NotificationsErrorProps) {
+export default function NotificationsError({ error, reset }: ErrorPageProps) {
     useEffect(() => {
         console.error("Notifications error:", error);
     }, [error]);

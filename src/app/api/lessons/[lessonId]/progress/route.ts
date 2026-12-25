@@ -2,10 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/supabase/requireUser";
 
-type Params = {
-    params: Promise<{ lessonId: string }>;
-};
-
 const progressSchema = z.object({
     completed: z.boolean(), // true = done, false = not done
 });
@@ -17,7 +13,7 @@ const PROGRESS_ERRORS: Record<string, { status: number; message: string }> = {
 };
 
 // PUT /api/lessons/:lessonId/progress  { completed } → { completed, total, percent, courseCompleted }
-export async function PUT(request: NextRequest, { params }: Params) {
+export async function PUT(request: NextRequest, { params }: RouteContext<"/api/lessons/[lessonId]/progress">) {
     try {
         const { lessonId } = await params;
         if (!z.uuid().safeParse(lessonId).success) {

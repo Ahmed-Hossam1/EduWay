@@ -1,20 +1,12 @@
 import { DropdownMenuGroup, DropdownMenuLabel } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
-import { ProfileStatus, UserRole } from "../types";
+import { UserMenuInfo } from "../types";
 import { getFullName } from "@/lib/format";
 import { getRoleBadge } from "../utils/getRoleBadge";
 import { UserAvatar } from "./UserAvatar";
 
-type UserMenuHeaderProps = {
-    firstName: string | null;
-    lastName: string | null;
-    avatarUrl: string | null;
-    role: UserRole;
-    status: ProfileStatus | null;
-};
-
 // The top of the user menu (photo + name + role badge): the same in the student and the teacher menu
-export function UserMenuHeader({ firstName, lastName, avatarUrl, role, status }: UserMenuHeaderProps) {
+export function UserMenuHeader({ firstName, lastName, avatarUrl, role, status }: UserMenuInfo) {
     const fullName = getFullName(firstName, lastName, "User");
     // "Teacher" only after the approval, "Under review" / "Not approved" / ... before it
     const badge = getRoleBadge(role, status);

@@ -1,17 +1,13 @@
 import Link from "next/link";
 import { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-type NotFoundAction = {
-    label: string;
-    href: string;
-};
+import { NavItem } from "@/types";
 
 type NotFoundViewProps = {
     icon: LucideIcon;
     title: string;
     description: string;
-    actions: NotFoundAction[]; // the first one is the main (filled) button
+    actions: NavItem[]; // the first one is the main (filled) button
 };
 
 /**

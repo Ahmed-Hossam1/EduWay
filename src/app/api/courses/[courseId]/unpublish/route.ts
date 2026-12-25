@@ -2,13 +2,9 @@ import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { checkCourseAccess } from "@/features/teacher-courses/server/checkCourseAccess";
 
-type Params = {
-    params: Promise<{ courseId: string }>;
-};
-
 // POST /api/courses/:courseId/unpublish → the course goes back to draft
 // It disappears from the site for new students; the students who bought it keep it in My learning.
-export async function POST(_request: Request, { params }: Params) {
+export async function POST(_request: Request, { params }: RouteContext<"/api/courses/[courseId]/unpublish">) {
     try {
         const { courseId } = await params;
 

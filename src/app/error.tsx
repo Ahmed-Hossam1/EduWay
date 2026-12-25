@@ -6,11 +6,7 @@ import { RotateCw, TriangleAlert } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
-
-type ErrorPageProps = {
-    error: Error & { digest?: string }; // digest = an id to find the error in the server logs
-    reset: () => void; // tries to show the page again
-};
+import { ErrorPageProps } from "@/types";
 
 // Shows when a page crashes (a 500: the database didn't answer, a bug in a server function...).
 // It replaces the group layouts too, so we add the Navbar + Footer here.

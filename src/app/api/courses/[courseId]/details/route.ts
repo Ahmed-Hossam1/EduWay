@@ -5,10 +5,6 @@ import { deleteImages, getImagePath } from "@/lib/supabase/storage";
 import { isPickedImage } from "@/features/images/utils/isPickedImage";
 import { courseDetailsSchema } from "@/features/course-builder/schemas/courseDetailsSchema";
 
-type Params = {
-    params: Promise<{ courseId: string }>;
-};
-
 // update_course_details() errors → status + what the teacher reads
 const DETAILS_ERRORS: Record<string, { status: number; message: string }> = {
     NOT_FOUND: { status: 404, message: "Course not found" },
@@ -17,7 +13,7 @@ const DETAILS_ERRORS: Record<string, { status: number; message: string }> = {
 };
 
 // PATCH /api/courses/:courseId/details  { title, shortDescription, ... } → saves the Details tab
-export async function PATCH(request: NextRequest, { params }: Params) {
+export async function PATCH(request: NextRequest, { params }: RouteContext<"/api/courses/[courseId]/details">) {
     try {
         const { courseId } = await params;
         if (!z.uuid().safeParse(courseId).success) {

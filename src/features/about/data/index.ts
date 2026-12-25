@@ -1,8 +1,8 @@
 import { BarChart3, Compass, MessagesSquare, MonitorPlay, ShieldCheck, Target } from "lucide-react";
-import { AboutFeature, AboutPath, AboutValue } from "../types";
+import { AboutCard, AboutPath } from "../types";
 
 // "Our mission" / "Our vision"
-export const aboutValues: AboutValue[] = [
+export const aboutValues: AboutCard[] = [
     {
         id: "mission",
         title: "Our mission",
@@ -20,7 +20,7 @@ export const aboutValues: AboutValue[] = [
 ];
 
 // What makes EduWay different — only features the platform really has
-export const aboutFeatures: AboutFeature[] = [
+export const aboutFeatures: AboutCard[] = [
     {
         id: "streaming",
         title: "Smooth HD streaming",

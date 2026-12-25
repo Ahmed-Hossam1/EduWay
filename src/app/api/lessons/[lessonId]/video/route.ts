@@ -7,10 +7,6 @@ import { isYouTubeVideoId } from "@/lib/youtube/urls";
 import { deleteYouTubeVideos, isOurVideoFor } from "@/lib/youtube/videos";
 import { attachLessonVideo } from "@/features/course-builder/server/youtubeVideos";
 
-type Params = {
-    params: Promise<{ lessonId: string }>;
-};
-
 // attach_lesson_video() / remove_lesson_video() errors → status + what the teacher reads
 const VIDEO_ERRORS: Record<string, { status: number; message: string }> = {
     NOT_APPROVED_TEACHER: { status: 403, message: "Only approved teachers can manage videos" },
@@ -33,7 +29,7 @@ const saveVideoSchema = z.object({
  * → { status: "processing" }   YouTube is still processing it (GET /video/status makes it "ready")
  * We NEVER trust the id from the browser: the server asks YouTube if the video is ours and made for THIS lesson.
  */
-export async function PUT(request: Request, { params }: Params) {
+export async function PUT(request: Request, { params }: RouteContext<"/api/lessons/[lessonId]/video">) {
     try {
         const { lessonId } = await params;
         if (!z.uuid().safeParse(lessonId).success) {
@@ -87,7 +83,7 @@ export async function PUT(request: Request, { params }: Params) {
 }
 
 // DELETE /api/lessons/:lessonId/video → removes the video of the lesson + its poster (database, YouTube, storage)
-export async function DELETE(_request: Request, { params }: Params) {
+export async function DELETE(_request: Request, { params }: RouteContext<"/api/lessons/[lessonId]/video">) {
     try {
         const { lessonId } = await params;
         if (!z.uuid().safeParse(lessonId).success) {

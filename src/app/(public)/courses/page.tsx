@@ -9,11 +9,7 @@ export const metadata = {
     description: "Browse EduWay courses in web development, data science, design and more.",
 };
 
-type Params = {
-    searchParams: Promise<Record<string, string | string[] | undefined>>;
-};
-
-export default async function Courses({ searchParams }: Params) {
+export default async function Courses({ searchParams }: PageProps<"/courses">) {
     const params = await searchParams;
 
     // Validate: a broken URL (?page=abc) falls back to the defaults instead of crashing

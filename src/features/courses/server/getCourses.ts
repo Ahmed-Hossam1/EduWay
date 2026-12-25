@@ -1,13 +1,10 @@
 import "server-only";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { COURSES_PAGE_SIZE, DEFAULT_COURSES_SORT } from "../schemas/coursesQuerySchema";
-import { CourseCard, CoursesResponse, GetCoursesParams } from "../types";
+import { CoursesResponse, GetCoursesParams } from "../types";
 
 // What search_courses() returns (database function): one page + how many courses match in total
-type SearchCoursesResult = {
-    courses: CourseCard[];
-    totalCount: number;
-};
+type SearchCoursesResult = Pick<CoursesResponse, "courses" | "totalCount">;
 
 /**
  * Server only: returns one page of courses after search, filters and sort.

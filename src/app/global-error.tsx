@@ -1,16 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { ErrorPageProps } from "@/types";
 import "./globals.css";
-
-type GlobalErrorProps = {
-    error: Error & { digest?: string };
-    reset: () => void;
-};
 
 // The last safety net: the ROOT layout itself crashed, so nothing else works
 // (no providers, no Navbar, no theme) a simple page with its own <html> and <body>.
-export default function GlobalError({ error, reset }: GlobalErrorProps) {
+export default function GlobalError({ error, reset }: ErrorPageProps) {
     return (
         <html lang="en">
             <body className="flex min-h-screen flex-col items-center justify-center gap-4 bg-white px-4 text-center font-sans text-zinc-900">

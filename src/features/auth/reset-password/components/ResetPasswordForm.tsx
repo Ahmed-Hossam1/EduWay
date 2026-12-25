@@ -51,7 +51,7 @@ export function ResetPasswordForm() {
                                 label={input.label}
                                 placeholder={input.placeholder}
                                 leftIcon={<IconComponent size={15} />}
-                                fullWidth={input.fullWidth}
+                                fullWidth
                                 autoComplete={input.autoComplete}
                                 errorText={errors[input.name]?.message}
                             />

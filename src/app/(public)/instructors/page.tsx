@@ -8,11 +8,7 @@ export const metadata = {
     description: "Meet the EduWay instructors — industry experts in web development, data science, design and more.",
 };
 
-type Params = {
-    searchParams: Promise<Record<string, string | string[] | undefined>>;
-};
-
-export default async function Instructors({ searchParams }: Params) {
+export default async function Instructors({ searchParams }: PageProps<"/instructors">) {
     const params = await searchParams;
 
     // Validate: a broken URL (?sort=abc) falls back to the defaults instead of crashing

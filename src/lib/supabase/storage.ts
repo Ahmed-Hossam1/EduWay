@@ -1,14 +1,11 @@
 import "server-only";
 import { SupabaseClient } from "@supabase/supabase-js";
-import { IMAGE_MIME_TYPES, MAX_IMAGE_SIZE } from "@/constants/images";
+import { IMAGE_MIME_TYPES, ImageFolder, MAX_IMAGE_SIZE } from "@/constants/images";
 
 const IMAGES_BUCKET = "images";
 
 // every public link of the bucket starts with this
 const PUBLIC_URL_START = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${IMAGES_BUCKET}/`;
-
-// the 3 folders inside the folder of every user: "<user id>/avatars/...", "<user id>/courses/..."
-export type ImageFolder = "avatars" | "courses" | "posters";
 
 /**
  * Checks the image of an upload request (never trust the browser: it may skip compressImage).

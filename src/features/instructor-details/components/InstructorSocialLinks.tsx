@@ -1,10 +1,10 @@
 import { Globe } from "lucide-react";
 import { IconBrandGithub, IconBrandLinkedin, IconBrandX } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
-import { InstructorProfile } from "../types";
+import { InstructorPublicProfile } from "../types";
 
 type InstructorSocialLinksProps = {
-    profile: InstructorProfile;
+    profile: InstructorPublicProfile;
 };
 
 // Only the links the teacher filled are shown

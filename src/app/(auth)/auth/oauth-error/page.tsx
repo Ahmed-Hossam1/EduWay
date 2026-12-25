@@ -6,13 +6,9 @@ export const metadata = {
     robots: { index: false },
 };
 
-type Params = {
-    searchParams: Promise<{ error?: string | string[] }>;
-};
-
 // /auth/oauth-error?error=<code> — the code comes from:
 // useOAuthLogin (oauth_start), /api/auth/callback, or OAuthErrorRedirect (Supabase error in the URL)
-export default async function OAuthError({ searchParams }: Params) {
+export default async function OAuthError({ searchParams }: PageProps<"/auth/oauth-error">) {
     const { error } = await searchParams;
 
     const message =

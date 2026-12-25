@@ -27,5 +27,3 @@ export type LessonValues = z.infer<typeof lessonSchema>;
 export const reorderSchema = z.object({
     ids: z.array(z.uuid()).min(1),
 });
-
-export type ReorderValues = z.infer<typeof reorderSchema>;

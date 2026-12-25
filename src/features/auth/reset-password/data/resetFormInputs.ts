@@ -1,8 +1,8 @@
 import { Lock } from "lucide-react";
-import { resetPasswordFormInputsType } from "../types";
+import { ResetPasswordInput } from "../types";
 
 
-export const resetPasswordFormInputs: resetPasswordFormInputsType[] = [
+export const resetPasswordFormInputs: ResetPasswordInput[] = [
     {
         id: "password",
         name: "password",
@@ -10,9 +10,7 @@ export const resetPasswordFormInputs: resetPasswordFormInputsType[] = [
         label: "New password",
         placeholder: "New password",
         icon: Lock,
-        fullWidth: true,
         autoComplete: "new-password",
-        errorText: "errors.password?.message",
     },
     {
         id: "confirmPassword",
@@ -21,8 +19,6 @@ export const resetPasswordFormInputs: resetPasswordFormInputsType[] = [
         label: "Confirm new password",
         placeholder: "Confirm new password",
         icon: Lock,
-        fullWidth: true,
         autoComplete: "new-password",
-        errorText: "errors.confirmPassword?.message",
     },
 ];

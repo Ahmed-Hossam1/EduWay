@@ -1,15 +1,14 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { ArrowLeft, ArrowRight, Building2, GraduationCap } from "lucide-react";
-import { useFormContext, useFormState } from "react-hook-form";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { TeacherFormFields } from "../../components/TeacherFormFields";
+import { backgroundFields } from "../data/backgroundFields";
 import { CategorySelector } from "./CategorySelector";
 import { CertificationsSection } from "./CertificationsSection";
 import { ExperienceSelector } from "./ExperienceSelector";
 import { LanguagesSelector } from "./LanguagesSelector";
 import { SkillsSelector } from "./SkillsSelector";
-import { OnboardingFormValues } from "../../schemas/onboardingSchema";
 import { CategoryRow } from "@/features/categories/types";
 
 interface TeacherStepTwoFormProps {
@@ -20,11 +19,6 @@ interface TeacherStepTwoFormProps {
 
 // Step 2 · Teaching information. Part of the ONE onboarding <form> (TeacherOnboardingContainer).
 export function TeacherStepTwoForm({ categories, onBack, className }: TeacherStepTwoFormProps) {
-    const { register } = useFormContext<OnboardingFormValues>();
-    // useFormState (not formState from the context): this component listens to the errors itself,
-    // so it re-renders when they change (needed with the React Compiler, which memoizes components)
-    const { errors } = useFormState<OnboardingFormValues>();
-
     return (
         <div className={`flex flex-col gap-8 ${className || ""}`}>
             {/* ── Section 1: Primary Category ── */}
@@ -47,27 +41,7 @@ export function TeacherStepTwoForm({ categories, onBack, className }: TeacherSte
                     </p>
                 </div>
 
-                <Input
-                    id="teacher-university"
-                    {...register("university")}
-                    label="University"
-                    placeholder="e.g. Cairo University, Harvard University"
-                    fullWidth
-                    leftIcon={<GraduationCap className="size-4 text-muted-foreground" />}
-                    helperText="The university or academy you studied at"
-                    errorText={errors.university?.message}
-                />
-
-                <Input
-                    id="teacher-company"
-                    {...register("company")}
-                    label="Company"
-                    placeholder="e.g. Google, Vodafone, or Freelance"
-                    fullWidth
-                    leftIcon={<Building2 className="size-4 text-muted-foreground" />}
-                    helperText="Your current or last company — shows your real-world industry background"
-                    errorText={errors.company?.message}
-                />
+                <TeacherFormFields fields={backgroundFields} className="sm:grid-cols-1" />
             </div>
 
             {/* ── Section 5: Certifications ── */}

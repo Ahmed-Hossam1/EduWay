@@ -5,16 +5,12 @@ import { YouTubeIntegrationError } from "@/lib/youtube/client";
 import { getYouTubeVideoState } from "@/lib/youtube/videos";
 import { finishYouTubeVideo } from "@/features/course-builder/server/youtubeVideos";
 
-type Params = {
-    params: Promise<{ lessonId: string }>;
-};
-
 /**
  * GET /api/lessons/:lessonId/video/status → { status: "processing" | "ready" | "failed" }
  * The Curriculum page asks this every few seconds while a video is "processing" (YouTube has no webhook for it).
  * Still processing in our database → we ask YouTube; it finished → we save it ("ready" + its length, or "failed").
  */
-export async function GET(_request: Request, { params }: Params) {
+export async function GET(_request: Request, { params }: RouteContext<"/api/lessons/[lessonId]/video/status">) {
     try {
         const { lessonId } = await params;
         if (!z.uuid().safeParse(lessonId).success) {

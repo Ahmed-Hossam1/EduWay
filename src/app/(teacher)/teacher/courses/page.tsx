@@ -12,12 +12,8 @@ export const metadata: Metadata = {
     robots: { index: false },
 };
 
-type Params = {
-    searchParams: Promise<Record<string, string | string[] | undefined>>;
-};
-
 // /teacher/courses → all the courses of the teacher (the layout already checked he's an approved teacher)
-export default async function TeacherCourses({ searchParams }: Params) {
+export default async function TeacherCourses({ searchParams }: PageProps<"/teacher/courses">) {
     await getAuthUser(); // not logged in → /auth/login (the layout checked it too)
     const params = await searchParams;
 

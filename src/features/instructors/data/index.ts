@@ -1,7 +1,8 @@
 import { BadgeCheck, Briefcase, GraduationCap } from "lucide-react";
-import { InstructorSortOption } from "../types";
+import { LabeledOption } from "@/types";
+import { InstructorSort } from "../types";
 
-export const instructorsSortOptions: InstructorSortOption[] = [
+export const instructorsSortOptions: LabeledOption<InstructorSort>[] = [
     { value: "students", label: "Most students" },
     { value: "rating", label: "Highest rated" },
     { value: "courses", label: "Most courses" },

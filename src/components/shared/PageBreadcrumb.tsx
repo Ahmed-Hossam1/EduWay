@@ -8,11 +8,10 @@ import {
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { NavItem } from "@/types";
 
-type BreadcrumbStep = {
-    label: string;
-    href?: string; // no href → the current page (the last step)
-};
+// no href → the current page (the last step)
+type BreadcrumbStep = Pick<NavItem, "label"> & Partial<Pick<NavItem, "href">>;
 
 /**
  * The small "Home / Courses" path at the top of a page.

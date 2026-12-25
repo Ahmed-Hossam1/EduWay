@@ -6,16 +6,10 @@ import { useEnrollments } from "../hooks/useEnrollments";
 import { EnrollButton } from "./EnrollButton";
 import { CourseOwnerNotice } from "./CourseOwnerNotice";
 import { useIsCourseOwner } from "../hooks/useIsCourseOwner";
-
-type CoursePurchaseActionsProps = {
-    courseId: string;
-    courseSlug: string;
-    price: number;
-    instructorId: string; // to know if the user is the teacher of this course
-};
+import { CoursePurchaseInfo } from "../types";
 
 // The buttons of the course price card. Enrolled → only "Go to course" (no cart / wishlist).
-export function CoursePurchaseActions({ courseId, courseSlug, price, instructorId }: CoursePurchaseActionsProps) {
+export function CoursePurchaseActions({ courseId, courseSlug, price, instructorId }: CoursePurchaseInfo) {
     const { data: enrolledIds = [] } = useEnrollments();
     const isEnrolled = enrolledIds.includes(courseId);
     const isOwner = useIsCourseOwner(instructorId);

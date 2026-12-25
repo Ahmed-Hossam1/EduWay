@@ -6,11 +6,7 @@ export const metadata = {
     description: "Reset your EduWay password.",
 };
 
-type Params = {
-    searchParams: Promise<{ error?: string | string[] }>;
-};
-
-export default async function ForgotPasswordPage({ searchParams }: Params) {
+export default async function ForgotPasswordPage({ searchParams }: PageProps<"/auth/forgot-password">) {
     // /api/auth/confirm sends people here when their reset link is old / already used
     const { error } = await searchParams;
 

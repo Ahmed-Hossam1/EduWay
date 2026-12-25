@@ -6,11 +6,7 @@ export const metadata = {
     description: "Browse EduWay courses by category: web development, data science, design, marketing and more.",
 };
 
-type Params = {
-    searchParams: Promise<Record<string, string | string[] | undefined>>;
-};
-
-export default async function Categories({ searchParams }: Params) {
+export default async function Categories({ searchParams }: PageProps<"/categories">) {
     const params = await searchParams;
 
     // ?q=design => "design" | no q (or ?q=a&q=b) => ""

@@ -5,16 +5,12 @@ import { YouTubeIntegrationError } from "@/lib/youtube/client";
 import { getYouTubeVideoState } from "@/lib/youtube/videos";
 import { finishYouTubeVideo } from "@/features/course-builder/server/youtubeVideos";
 
-type Params = {
-    params: Promise<{ courseId: string }>;
-};
-
 /**
  * GET /api/courses/:courseId/preview-video/status → { status: "processing" | "ready" | "failed" }
  * The Details tab asks this every few seconds while the preview is "processing" (YouTube has no webhook for it).
  * Still processing in our database → we ask YouTube; it finished → we save it ("ready" or "failed").
  */
-export async function GET(_request: Request, { params }: Params) {
+export async function GET(_request: Request, { params }: RouteContext<"/api/courses/[courseId]/preview-video/status">) {
     try {
         const { courseId } = await params;
         if (!z.uuid().safeParse(courseId).success) {

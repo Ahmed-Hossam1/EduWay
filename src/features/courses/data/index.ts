@@ -1,5 +1,6 @@
 import { BookOpen, GraduationCap, Star, Users } from "lucide-react";
-import { FilterGroup, FilterOption, HeroStat, PopularTopic, SortOption } from "../types";
+import { LabeledOption } from "@/types";
+import { CourseSort, FilterGroup, FilterOption, HeroStat, PopularTopic } from "../types";
 
 // Static UI data — replace with real data from the API later
 
@@ -36,7 +37,7 @@ export const coursesFilterGroups: FilterGroup[] = [
     },
 ];
 
-export const coursesSortOptions: SortOption[] = [
+export const coursesSortOptions: LabeledOption<CourseSort>[] = [
     { value: "popular", label: "Most popular" },
     { value: "rating", label: "Highest rated" },
     { value: "newest", label: "Newest" },

@@ -1,9 +1,10 @@
+import { FormImageFolder } from "@/constants/images";
 import { compressImage } from "@/lib/utils";
 import { uploadImageService } from "../services/images";
 import { isPickedImage } from "./isPickedImage";
 
 type UploadPickedImageOptions = {
-    folder: "avatars" | "courses";
+    folder: FormImageFolder;
     maxWidth: number; // AVATAR_MAX_WIDTH / COURSE_IMAGE_MAX_WIDTH
 };
 

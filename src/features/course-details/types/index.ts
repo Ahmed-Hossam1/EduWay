@@ -1,10 +1,11 @@
-import { CourseInstructor, Course, Lesson, Section } from "@/features/courses/types";
+import { Course, Lesson, Section } from "@/features/courses/types";
 import { CategoryRow } from "@/features/categories/types";
 import { InstructorProfile } from "@/features/instructor-details/types";
+import { ProfileIdentity } from "@/features/profile/types";
 
 // The course instructor + a small part of his instructor profile
 // (profile is null when he has none, or is not approved yet)
-export type CourseDetailsInstructor = CourseInstructor & {
+export type CourseDetailsInstructor = ProfileIdentity & {
     profile: Pick<InstructorProfile, "headline" | "bio"> | null;
 };
 

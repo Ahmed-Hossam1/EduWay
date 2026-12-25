@@ -10,11 +10,9 @@ import { useAddToCart } from "@/features/cart/hooks/useAddToCart";
 import { useEnrollments } from "../hooks/useEnrollments";
 import { useEnroll } from "../hooks/useEnroll";
 import { getCourseLearnHref } from "@/features/learn/utils";
+import { CoursePurchaseInfo } from "../types";
 
-type EnrollButtonProps = {
-    courseId: string;
-    courseSlug: string; // "Go to course" → /learn/<slug>
-    price: number;
+type EnrollButtonProps = Omit<CoursePurchaseInfo, "instructorId"> & {
     className?: string;
 };
 

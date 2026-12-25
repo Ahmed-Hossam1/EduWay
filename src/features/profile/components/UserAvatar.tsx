@@ -1,10 +1,8 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getFullName } from "@/lib/format";
+import { UserAvatarInfo } from "../types";
 
-type UserAvatarProps = {
-    firstName: string | null;
-    lastName: string | null;
-    avatarUrl: string | null;
+type UserAvatarProps = UserAvatarInfo & {
     size?: "default" | "sm" | "lg";
 };
 

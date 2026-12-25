@@ -1,8 +1,8 @@
 import { Lock, Mail } from "lucide-react";
 import { LoginSchemaType } from "../schemas/loginSchema";
-import { AuthInputConfig } from "../../shared/types";
+import { IconInputConfig } from "@/types";
 
-export const loginInputs: AuthInputConfig<keyof LoginSchemaType>[] = [
+export const loginInputs: IconInputConfig<keyof LoginSchemaType>[] = [
     {
         name: "email",
         id: "login-email",

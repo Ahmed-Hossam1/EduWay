@@ -8,12 +8,8 @@ export const metadata: Metadata = {
     robots: { index: false },
 };
 
-type Params = {
-    params: Promise<{ courseId: string }>;
-};
-
 // /teacher/courses/[courseId]/edit/curriculum → the Curriculum tab (sections + lessons, drag to reorder)
-export default async function EditCourseCurriculum({ params }: Params) {
+export default async function EditCourseCurriculum({ params }: PageProps<"/teacher/courses/[courseId]/edit/curriculum">) {
     const { courseId } = await params;
 
     const curriculum = await getCourseCurriculum(courseId);

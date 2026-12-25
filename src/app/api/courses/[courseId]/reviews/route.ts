@@ -6,12 +6,8 @@ import { COMMENTS_PAGE_SIZE } from "@/features/comments/constants";
 import { commentsQuerySchema } from "@/features/comments/schemas/commentSchemas";
 import { createReplySchema, reviewSchema } from "@/features/reviews/schemas/reviewSchemas";
 
-type Params = {
-    params: Promise<{ courseId: string }>;
-};
-
 // GET /api/courses/:courseId/reviews?sort=newest&offset=10 → one page of reviews (guests too)
-export async function GET(request: NextRequest, { params }: Params) {
+export async function GET(request: NextRequest, { params }: RouteContext<"/api/courses/[courseId]/reviews">) {
     try {
         const { courseId } = await params;
         if (!z.uuid().safeParse(courseId).success) {
@@ -47,7 +43,7 @@ export async function GET(request: NextRequest, { params }: Params) {
  *   { parentId, body }   → a reply to that comment (the buyers + the teacher)
  * The database (RLS) decides who can write; the triggers update the rating + send the notifications.
  */
-export async function POST(request: NextRequest, { params }: Params) {
+export async function POST(request: NextRequest, { params }: RouteContext<"/api/courses/[courseId]/reviews">) {
     try {
         const { courseId } = await params;
         if (!z.uuid().safeParse(courseId).success) {

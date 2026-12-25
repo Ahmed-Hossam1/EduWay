@@ -3,10 +3,6 @@ import { StudentViewModal } from "@/features/learn/components/StudentViewModal";
 import { getLessonPlayer } from "@/features/learn/server/getLessonPlayer";
 import { getResumeLesson } from "@/features/learn/server/getResumeLesson";
 
-type Params = {
-    params: Promise<{ slug: string }>;
-};
-
 /**
  * An INTERCEPTED route: "(..)(..)learn" = "catch /learn/..., two levels up from /teacher/courses".
  * A link to /learn/... clicked on My courses (/teacher/courses) opens HERE, in the @modal slot,
@@ -29,7 +25,7 @@ type Params = {
  * and opens the full /learn page. The real /learn route has the same 2 pages for the same reason.
  * (one loading.tsx in [slug] is enough: a loading.tsx covers its folder AND every folder under it)
  */
-export default async function StudentViewOfCourse({ params }: Params) {
+export default async function StudentViewOfCourse({ params }: PageProps<"/learn/[slug]">) {
     const { slug } = await params;
 
     // the teacher of the course sees every lesson → open the first one

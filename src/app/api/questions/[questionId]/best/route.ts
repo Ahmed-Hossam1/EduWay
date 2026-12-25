@@ -3,10 +3,6 @@ import { z } from "zod";
 import { requireUser } from "@/lib/supabase/requireUser";
 import { bestAnswerSchema } from "@/features/questions/schemas/questionSchemas";
 
-type Params = {
-    params: Promise<{ questionId: string }>; // the ANSWER to mark
-};
-
 // mark_best_answer() errors → status (its message is already for the user)
 const BEST_ANSWER_STATUS: Record<string, number> = {
     P0002: 404, // the answer doesn't exist (or was deleted)
@@ -15,9 +11,9 @@ const BEST_ANSWER_STATUS: Record<string, number> = {
 };
 
 // PUT /api/questions/:answerId/best { isBest } → mark / unmark the best answer (the asker or the teacher)
-export async function PUT(request: NextRequest, { params }: Params) {
+export async function PUT(request: NextRequest, { params }: RouteContext<"/api/questions/[questionId]/best">) {
     try {
-        const { questionId } = await params;
+        const { questionId } = await params; // the ANSWER to mark
         if (!z.uuid().safeParse(questionId).success) {
             return NextResponse.json({ message: "A valid questionId is required" }, { status: 400 });
         }

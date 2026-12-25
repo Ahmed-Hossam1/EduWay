@@ -5,13 +5,9 @@ import { requireUser } from "@/lib/supabase/requireUser";
 import { COMMENTS_PAGE_SIZE } from "@/features/comments/constants";
 import { createQuestionSchema, questionsQuerySchema } from "@/features/questions/schemas/questionSchemas";
 
-type Params = {
-    params: Promise<{ courseId: string }>;
-};
-
 // GET /api/courses/:courseId/questions?lessonId=...&sort=newest&offset=10 → one page of questions
 //   no lessonId → the course page questions (guests too) | lessonId → that lesson (buyers + the teacher)
-export async function GET(request: NextRequest, { params }: Params) {
+export async function GET(request: NextRequest, { params }: RouteContext<"/api/courses/[courseId]/questions">) {
     try {
         const { courseId } = await params;
         if (!z.uuid().safeParse(courseId).success) {
@@ -48,7 +44,7 @@ export async function GET(request: NextRequest, { params }: Params) {
  *   a question or an answer. The database (RLS) decides who can write where;
  *   the trigger sends the notifications.
  */
-export async function POST(request: NextRequest, { params }: Params) {
+export async function POST(request: NextRequest, { params }: RouteContext<"/api/courses/[courseId]/questions">) {
     try {
         const { courseId } = await params;
         if (!z.uuid().safeParse(courseId).success) {

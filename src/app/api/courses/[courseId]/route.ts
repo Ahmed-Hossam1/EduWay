@@ -4,13 +4,9 @@ import { deleteImages, getImagePath } from "@/lib/supabase/storage";
 import { deleteYouTubeVideos } from "@/lib/youtube/videos";
 import { checkCourseAccess } from "@/features/teacher-courses/server/checkCourseAccess";
 
-type Params = {
-    params: Promise<{ courseId: string }>;
-};
-
 // DELETE /api/courses/:courseId → deletes a DRAFT course of the logged-in teacher
 // A course with students is never deleted (published, or unpublished after people bought it).
-export async function DELETE(_request: Request, { params }: Params) {
+export async function DELETE(_request: Request, { params }: RouteContext<"/api/courses/[courseId]">) {
     try {
         const { courseId } = await params;
 

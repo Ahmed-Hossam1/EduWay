@@ -3,10 +3,6 @@ import { z } from "zod";
 import { requireUser } from "@/lib/supabase/requireUser";
 import { deleteImages, getImageFileError, uploadImage } from "@/lib/supabase/storage";
 
-type Params = {
-    params: Promise<{ lessonId: string }>;
-};
-
 // set_lesson_poster() / remove_lesson_poster() errors → status + what the teacher reads
 const POSTER_ERRORS: Record<string, { status: number; message: string }> = {
     NOT_APPROVED_TEACHER: { status: 403, message: "Only approved teachers can upload posters" },
@@ -19,7 +15,7 @@ const POSTER_ERRORS: Record<string, { status: number; message: string }> = {
  * PUT /api/lessons/:lessonId/poster  (form data: file) → uploads the picture + saves it as the poster
  * (the picture the student sees before the video plays). The lesson must have a video first.
  */
-export async function PUT(request: Request, { params }: Params) {
+export async function PUT(request: Request, { params }: RouteContext<"/api/lessons/[lessonId]/poster">) {
     try {
         const { lessonId } = await params;
         if (!z.uuid().safeParse(lessonId).success) {
@@ -67,7 +63,7 @@ export async function PUT(request: Request, { params }: Params) {
 }
 
 // DELETE /api/lessons/:lessonId/poster → removes the poster (database + storage), the video stays
-export async function DELETE(_request: Request, { params }: Params) {
+export async function DELETE(_request: Request, { params }: RouteContext<"/api/lessons/[lessonId]/poster">) {
     try {
         const { lessonId } = await params;
         if (!z.uuid().safeParse(lessonId).success) {
