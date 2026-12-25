@@ -16,6 +16,14 @@ export type SavedOnboardingAnswers = {
     certifications: Omit<InstructorCertification, "id">[];
 };
 
+// One row of instructor_applications: every time a teacher applied
+export type InstructorApplication = {
+    status: "pending" | "approved" | "rejected";
+    reason: string | null; // why the admin rejected it (null when not rejected)
+    submitted_at: string;
+    reviewed_at: string | null;
+};
+
 // The text inputs of the teacher form (the skills, languages, photo... have their own components)
 type TeacherTextField = keyof Pick<
     OnboardingFormValues,

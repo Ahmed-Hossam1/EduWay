@@ -1,12 +1,6 @@
 import "server-only";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-
-export type InstructorApplication = {
-    status: "pending" | "approved" | "rejected";
-    reason: string | null; // why the admin rejected it (null when not rejected)
-    submitted_at: string;
-    reviewed_at: string | null;
-};
+import { InstructorApplication } from "../types";
 
 /**
  * Server only: the LAST application of this teacher (the newest one), or null if he never applied.

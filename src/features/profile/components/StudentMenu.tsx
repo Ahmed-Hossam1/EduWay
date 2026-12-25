@@ -8,7 +8,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { BookOpen, ClipboardList, GraduationCap, Heart, LogOut, Receipt, ShoppingCart, UserCog } from "lucide-react";
+import { BookOpen, ClipboardList, GraduationCap, Heart, LogOut, Receipt, ShieldCheck, ShoppingCart, UserCog } from "lucide-react";
 import { getAuthRedirectRoute } from "@/features/auth/shared/utils/getAuthRedirectRoute";
 import { useLogout } from "../hooks/useLogout";
 import { UserMenuInfo } from "../types";
@@ -69,13 +69,21 @@ export function StudentMenu({ firstName, lastName, avatarUrl, role, status }: Us
                     <UserCog />
                     Profile settings
                 </DropdownMenuLinkItem>
-                {/* a teacher already applied → his application page, a student → "Become a teacher" */}
-                {applicationPage ? (
+                {/* the admin → his pages */}
+                {role === "admin" && (
+                    <DropdownMenuLinkItem href="/admin/teachers">
+                        <ShieldCheck />
+                        Admin
+                    </DropdownMenuLinkItem>
+                )}
+                {/* a teacher already applied → his application page */}
+                {applicationPage && (
                     <DropdownMenuLinkItem href={applicationPage}>
                         <ClipboardList />
                         {applicationLabel}
                     </DropdownMenuLinkItem>
-                ) : (
+                )}
+                {role === "student" && (
                     <DropdownMenuLinkItem href="/account/become-teacher">
                         <GraduationCap />
                         Become a teacher

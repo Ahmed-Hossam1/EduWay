@@ -8,9 +8,3 @@ export type ContactInfoItem = IconCard & {
 };
 
 export type ContactFormField = IconInputConfig<"fullName" | "email" | "subject">;
-
-export interface ContactFaq {
-    id: string;
-    question: string;
-    answer: string;
-}

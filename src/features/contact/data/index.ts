@@ -1,13 +1,14 @@
 import { Clock, Mail, MapPin, MessageSquare, Phone, User } from "lucide-react";
-import { ContactFaq, ContactFormField, ContactInfoItem } from "../types";
+import { SUPPORT_EMAIL } from "@/constants/contact";
+import { ContactFormField, ContactInfoItem } from "../types";
 
 export const contactInfo: ContactInfoItem[] = [
     {
         id: "email",
         title: "Email us",
-        value: "support@eduway.com",
+        value: SUPPORT_EMAIL,
         description: "We reply within 24 hours.",
-        href: "mailto:support@eduway.com",
+        href: `mailto:${SUPPORT_EMAIL}`,
         icon: Mail,
     },
     {
@@ -60,23 +61,5 @@ export const contactFormFields: ContactFormField[] = [
         type: "text",
         placeholder: "How can we help?",
         icon: MessageSquare,
-    },
-];
-
-export const contactFaqs: ContactFaq[] = [
-    {
-        id: "faq-1",
-        question: "How do I become an instructor?",
-        answer: "Create an account, choose the teacher role and complete the onboarding steps. Our team reviews every application.",
-    },
-    {
-        id: "faq-2",
-        question: "Can I get a refund for a course?",
-        answer: "Yes, you can request a refund within 14 days of purchase if you have watched less than 30% of the course.",
-    },
-    {
-        id: "faq-3",
-        question: "Do I get a certificate?",
-        answer: "Every paid course includes a certificate of completion you can share on LinkedIn.",
     },
 ];

@@ -44,3 +44,11 @@ export function formatMoney(amount: number, currency = "USD", maxDecimals?: numb
 export function pluralize(count: number, word: string, pluralWord = `${word}s`): string {
     return count === 1 ? word : pluralWord;
 }
+
+/**
+ * A full date, the same for every user (UTC).
+ *   formatDate("2026-12-25T09:54:42Z") → "December 25, 2026"
+ */
+export function formatDate(date: string): string {
+    return new Date(date).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
+}
