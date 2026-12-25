@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/supabase/requireUser";
 import { getImageFileError, uploadImage } from "@/lib/supabase/storage";
 
-// The images that belong to a FORM: uploaded now, their link is saved later with the form.
+// The images that belong to a FORM: uploaded when the user saves the form, just before the form itself.
 // (a lesson poster has its own route: it is uploaded + saved in one step)
 const folderSchema = z.enum(["avatars", "courses"]);
 

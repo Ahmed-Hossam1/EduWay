@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/supabase/requireUser";
 import { deleteImages, getImagePath } from "@/lib/supabase/storage";
+import { isPickedImage } from "@/features/images/utils/isPickedImage";
 import { courseDetailsSchema } from "@/features/course-builder/schemas/courseDetailsSchema";
 
 type Params = {
@@ -31,6 +32,11 @@ export async function PATCH(request: NextRequest, { params }: Params) {
                 { message: "Invalid course details", errors: result.error.flatten().fieldErrors },
                 { status: 400 },
             );
+        }
+
+        // a temporary link ("blob:...") works only in the user's browser → never save it
+        if (isPickedImage(result.data.thumbnailUrl)) {
+            return NextResponse.json({ message: "The image was not uploaded. Please choose it again." }, { status: 400 });
         }
 
         // 2- Logged in?

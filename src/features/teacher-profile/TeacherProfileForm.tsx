@@ -50,7 +50,8 @@ export function TeacherProfileForm({ profile }: TeacherProfileFormProps) {
     const { register, handleSubmit, formState } = form;
 
     const onSubmit = (values: TeacherProfileValues) => {
-        saveProfile(values);
+        // saved → these values are the new "saved" state (with the real photo link, not the temporary one)
+        saveProfile(values, { onSuccess: (savedValues) => form.reset(savedValues) });
     };
 
     return (
@@ -62,7 +63,7 @@ export function TeacherProfileForm({ profile }: TeacherProfileFormProps) {
                         <CardTitle className="text-base font-bold">Profile photo</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <ProfileAvatarField />
+                        <ProfileAvatarField disabled={isPending} />
                     </CardContent>
                 </Card>
 

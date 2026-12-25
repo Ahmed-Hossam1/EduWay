@@ -1,35 +1,23 @@
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Camera, User, X } from "lucide-react";
-import { AVATAR_MAX_WIDTH } from "@/constants/images";
-import { ImageUploadButton } from "@/features/images/components/ImageUploadButton";
-import { useUploadImage } from "@/features/images/hooks/useUploadImage";
+import { Camera, User } from "lucide-react";
+import { ImagePicker } from "@/features/images/components/ImagePicker";
 import { useController } from "react-hook-form";
 import { OnboardingFormValues } from "../../schemas/onboardingSchema";
 import { FieldError } from "../../components/FieldError";
-import { file } from "zod";
-import { useState } from "react";
 
 interface ProfilePhotoUploadProps {
     className?: string;
+    disabled?: boolean; // true while the profile is being submitted
 }
 
-// needs to complete the temp Image
-export function ProfilePhotoUpload({ className }: ProfilePhotoUploadProps) {
+export function ProfilePhotoUpload({ className, disabled }: ProfilePhotoUploadProps) {
     // field.value = the photo link ("" = no photo). Starts with the Google / GitHub photo if he has one.
     const { field, fieldState } = useController<OnboardingFormValues, "avatarUrl">({ name: "avatarUrl" });
-    const [tempImage, setTempImage] = useState<string | null>(null)
-    const photoUrl = field.value ? field.value : tempImage;
-
-    // compress (400px, WebP) → upload → the link goes to the form
-    const { mutate: uploadImage, isPending: isUploading } = useUploadImage({
-        folder: "avatars",
-        maxWidth: AVATAR_MAX_WIDTH,
-        onUploaded: (url) => field.onChange(url),
-    });
+    // a picked photo is a temporary link in the SAME field → shown right away, uploaded on "Finish"
+    const photoUrl = field.value;
 
     return (
         <div className={cn("space-y-3", className)}>
@@ -70,36 +58,7 @@ export function ProfilePhotoUpload({ className }: ProfilePhotoUploadProps) {
                         </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <ImageUploadButton
-                            label={photoUrl ? "Change image" : "Upload image"}
-                            isUploading={isUploading}
-                            // onPick={(file) => uploadImage(file)}
-
-                            onPick={(file) => {
-                                const url = URL.createObjectURL(file)
-                                console.log("from pick button",url)
-                                setTempImage(url)
-                            }}
-                        />
-
-                        {photoUrl && (
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                disabled={isUploading}
-                                onClick={() => {
-                                    field.onChange("")
-                                    setTempImage("")
-                                }}
-                                className="gap-1.5 text-xs text-muted-foreground hover:text-destructive"
-                            >
-                                <X className="size-3.5" />
-                                Remove
-                            </Button>
-                        )}
-                    </div>
+                    <ImagePicker value={photoUrl} onChange={field.onChange} disabled={disabled} />
 
                     <p className="text-[11px] text-muted-foreground/75">Supported formats: JPG, PNG, WebP</p>
 

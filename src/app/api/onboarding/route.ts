@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/supabase/requireUser";
+import { isPickedImage } from "@/features/images/utils/isPickedImage";
 import { onboardingSchema } from "@/features/auth/onboarding/schemas/onboardingSchema";
 
 // POST /api/onboarding  { ...all 3 steps } -> { nextRoute: "/account/waiting" }
@@ -15,6 +16,11 @@ export async function POST(request: NextRequest) {
                 { message: "Invalid onboarding data", errors: result.error.flatten().fieldErrors },
                 { status: 400 },
             );
+        }
+
+        // a temporary link ("blob:...") works only in the user's browser → never save it
+        if (isPickedImage(result.data.avatarUrl)) {
+            return NextResponse.json({ message: "The image was not uploaded. Please choose it again." }, { status: 400 });
         }
 
         // 2- Logged in?

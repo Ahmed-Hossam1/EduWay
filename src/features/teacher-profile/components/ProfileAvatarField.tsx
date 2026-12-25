@@ -1,24 +1,19 @@
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { Camera, User, X } from "lucide-react";
-import { AVATAR_MAX_WIDTH } from "@/constants/images";
-import { ImageUploadButton } from "@/features/images/components/ImageUploadButton";
-import { useUploadImage } from "@/features/images/hooks/useUploadImage";
+import { Camera, User } from "lucide-react";
+import { ImagePicker } from "@/features/images/components/ImagePicker";
 import { useController } from "react-hook-form";
 import { TeacherProfileValues } from "../schemas/teacherProfileSchema";
 
-export function ProfileAvatarField() {
-    const { field, fieldState } = useController<TeacherProfileValues, "avatarUrl">({ name: "avatarUrl" });
-    const photoUrl = field.value;
+type ProfileAvatarFieldProps = {
+    disabled?: boolean; // true while the profile is saving
+};
 
-    // compress (400px, WebP) → upload → the link goes to the form
-    const { mutate: uploadImage, isPending: isUploading } = useUploadImage({
-        folder: "avatars",
-        maxWidth: AVATAR_MAX_WIDTH,
-        onUploaded: (url) => field.onChange(url),
-    });
+export function ProfileAvatarField({ disabled }: ProfileAvatarFieldProps) {
+    const { field, fieldState } = useController<TeacherProfileValues, "avatarUrl">({ name: "avatarUrl" });
+    // a picked photo is a temporary link in the SAME field → shown right away, uploaded on "Save profile"
+    const photoUrl = field.value;
 
     return (
         <div className="space-y-3">
@@ -59,27 +54,7 @@ export function ProfileAvatarField() {
                         </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <ImageUploadButton
-                            label={photoUrl ? "Change image" : "Upload image"}
-                            isUploading={isUploading}
-                            onPick={(file) => uploadImage(file)}
-                        />
-
-                        {photoUrl && (
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                disabled={isUploading}
-                                onClick={() => field.onChange("")}
-                                className="gap-1.5 text-xs text-muted-foreground hover:text-destructive"
-                            >
-                                <X className="size-3.5" />
-                                Remove
-                            </Button>
-                        )}
-                    </div>
+                    <ImagePicker value={photoUrl} onChange={field.onChange} disabled={disabled} />
 
                     <p className="text-[11px] text-muted-foreground/75">Supported formats: JPG, PNG, WebP</p>
 

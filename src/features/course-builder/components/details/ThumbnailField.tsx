@@ -1,25 +1,19 @@
 "use client";
 
 import { useController } from "react-hook-form";
-import { X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { COURSE_IMAGE_MAX_WIDTH } from "@/constants/images";
 import { CourseThumbnail } from "@/features/courses/components/CourseThumbnail";
-import { ImageUploadButton } from "@/features/images/components/ImageUploadButton";
-import { useUploadImage } from "@/features/images/hooks/useUploadImage";
+import { ImagePicker } from "@/features/images/components/ImagePicker";
 import { CourseDetailsValues } from "../../schemas/courseDetailsSchema";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 
-// The course image: compressed + uploaded to Supabase Storage right away, its link is saved with the form
-export function ThumbnailField() {
+type ThumbnailFieldProps = {
+    disabled?: boolean; // true while the form is saving
+};
+
+// The course image: a picked image is shown right away (a temporary link in the form), uploaded on "Save"
+export function ThumbnailField({ disabled }: ThumbnailFieldProps) {
     const { field, fieldState } = useController<CourseDetailsValues, "thumbnailUrl">({ name: "thumbnailUrl" });
     const imageUrl = field.value;
-
-    const { mutate: uploadImage, isPending: isUploading } = useUploadImage({
-        folder: "courses",
-        maxWidth: COURSE_IMAGE_MAX_WIDTH,
-        onUploaded: (url) => field.onChange(url),
-    });
 
     return (
         <Field>
@@ -32,26 +26,7 @@ export function ThumbnailField() {
                     <CourseThumbnail src={imageUrl || null} alt="Course image" sizes="256px" iconClassName="size-8" />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                    <ImageUploadButton
-                        label={imageUrl ? "Change image" : "Upload image"}
-                        isUploading={isUploading}
-                        onPick={(file) => uploadImage(file)}
-                    />
-
-                    {imageUrl && (
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            disabled={isUploading}
-                            onClick={() => field.onChange("")}
-                            className="text-muted-foreground hover:text-destructive"
-                        >
-                            <X />
-                            Remove
-                        </Button>
-                    )}
-                </div>
+                <ImagePicker value={imageUrl} onChange={field.onChange} disabled={disabled} />
             </div>
 
             <FieldError errors={[fieldState.error]} />

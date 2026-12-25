@@ -47,7 +47,8 @@ export function CourseDetailsForm({ course, categories, prerequisiteOptions }: C
 
     const onSubmit = (values: CourseDetailsValues) => {
         // saved → these values are the new "saved" state (the Save button turns off until the next change)
-        saveDetails({ courseId: course.id, values }, { onSuccess: () => reset(values) });
+        // (with the real image link, not the temporary one)
+        saveDetails({ courseId: course.id, values }, { onSuccess: (savedValues) => reset(savedValues) });
     };
 
     return (
@@ -84,7 +85,7 @@ export function CourseDetailsForm({ course, categories, prerequisiteOptions }: C
                                 />
                             ),
                         )}
-                        <ThumbnailField />
+                        <ThumbnailField disabled={isPending} />
                         {/* saved on its own (not with "Save"): uploads to YouTube right away */}
                         <CoursePreviewVideo
                             courseId={course.id}

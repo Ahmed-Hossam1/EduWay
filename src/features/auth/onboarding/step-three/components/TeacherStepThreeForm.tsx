@@ -18,7 +18,7 @@ export function TeacherStepThreeForm({ onBack, isSubmitting, className }: Teache
     return (
         <div className={`flex flex-col gap-8 ${className || ""}`}>
             {/* ── Section 1: Profile Photo ── */}
-            <ProfilePhotoUpload />
+            <ProfilePhotoUpload disabled={isSubmitting} />
 
             {/* ── Section 2: Social / Professional Links (Data-Driven) ── */}
             <SocialLinksSection />

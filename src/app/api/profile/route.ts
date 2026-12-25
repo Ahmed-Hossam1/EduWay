@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/supabase/requireUser";
 import { deleteImages, getImagePath } from "@/lib/supabase/storage";
+import { isPickedImage } from "@/features/images/utils/isPickedImage";
 import { teacherProfileSchema } from "@/features/teacher-profile/schemas/teacherProfileSchema";
 
 // PATCH /api/profile  → update the logged-in teacher's profile
@@ -16,6 +17,11 @@ export async function PATCH(request: NextRequest) {
             );
         }
         const values = result.data;
+
+        // a temporary link ("blob:...") works only in the user's browser → never save it
+        if (isPickedImage(values.avatarUrl)) {
+            return NextResponse.json({ message: "The image was not uploaded. Please choose it again." }, { status: 400 });
+        }
 
         // 2 – Auth
         const auth = await requireUser();

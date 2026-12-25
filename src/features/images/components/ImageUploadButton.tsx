@@ -7,14 +7,13 @@ import { Button } from "@/components/ui/button";
 import { IMAGE_MIME_TYPES } from "@/constants/images";
 
 type ImageUploadButtonProps = {
-    label: string; // "Upload image" / "Change image"
-    isUploading: boolean;
+    label: string; // "Choose image" / "Change image"
     disabled?: boolean;
-    onPick: (file: File) => void; // the picked image (not compressed yet: the upload hook does it)
+    onPick: (file: File) => void; // the picked image (not compressed, not uploaded)
 };
 
-// The button that opens the file picker. It only picks: the parent uploads (useUploadImage / useSaveLessonPoster)
-export function ImageUploadButton({ label, isUploading, disabled, onPick }: ImageUploadButtonProps) {
+// The button that opens the file picker. It only picks → no loading here, the image is uploaded on save
+export function ImageUploadButton({ label, disabled, onPick }: ImageUploadButtonProps) {
     const inputRef = useRef<HTMLInputElement>(null);
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -45,17 +44,10 @@ export function ImageUploadButton({ label, isUploading, disabled, onPick }: Imag
                 variant="outline"
                 size="sm"
                 disabled={disabled}
-                isLoading={isUploading}
                 onClick={() => inputRef.current?.click()}
             >
-                {isUploading ? (
-                    "Uploading..."
-                ) : (
-                    <>
-                        <ImagePlus />
-                        {label}
-                    </>
-                )}
+                <ImagePlus />
+                {label}
             </Button>
         </>
     );
