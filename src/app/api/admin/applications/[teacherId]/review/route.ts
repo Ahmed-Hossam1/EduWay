@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { reviewSchema } from "@/features/admin-teachers/schemas/teacherApplicationsSchemas";
+import { reviewSchema } from "@/features/admin/schemas/teacherApplicationsSchemas";
 import { verifySameOriginRequest } from "@/lib/authorization/requireAdmin";
 import { requireUser } from "@/lib/supabase/requireUser";
 
-// PATCH /api/admin/teachers/:teacherId/review  { decision: "approve" } | { decision: "reject", reason }
+// PATCH /api/admin/applications/:teacherId/review  { decision: "approve" } | { decision: "reject", reason }
 // The admin decides about a teacher who is waiting for the review.
-export async function PATCH(request: NextRequest, { params }: RouteContext<"/api/admin/teachers/[teacherId]/review">) {
+export async function PATCH(request: NextRequest, { params }: RouteContext<"/api/admin/applications/[teacherId]/review">) {
     try {
         const csrfError = verifySameOriginRequest(request);
         if (csrfError) return csrfError;

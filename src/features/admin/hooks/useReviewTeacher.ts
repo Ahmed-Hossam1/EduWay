@@ -20,7 +20,7 @@ export const useReviewTeacher = (teacherId: string) => {
 
         onSuccess: ({ message }) => {
             toast.success(message);
-            router.push("/admin/teachers");
+            router.push("/admin/applications");
             router.refresh(); // the lists changed → don't show the old ones
         },
 

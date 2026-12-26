@@ -18,8 +18,8 @@ export function ApplicationStatusTabs({ currentStatus, counts }: ApplicationStat
                 // the default tab → a clean URL
                 const href =
                     tab.value === DEFAULT_APPLICATION_STATUS
-                        ? "/admin/teachers"
-                        : `/admin/teachers?status=${tab.value}`;
+                        ? "/admin/applications"
+                        : `/admin/applications?status=${tab.value}`;
 
                 return (
                     <Button key={tab.value} variant={isActive ? "secondary" : "ghost"} asChild>

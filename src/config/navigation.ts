@@ -10,7 +10,7 @@ export const navItems: NavItem[] = [
 
 // The links under the Navbar on the admin pages
 export const adminNavItems: NavItem[] = [
-    { label: "Teachers", href: "/admin/teachers" },
+    { label: "Applications", href: "/admin/applications" },
     { label: "Integrations", href: "/admin/settings/integrations" },
 ];
 

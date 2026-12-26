@@ -71,7 +71,7 @@ export function StudentMenu({ firstName, lastName, avatarUrl, role, status }: Us
                 </DropdownMenuLinkItem>
                 {/* the admin → his pages */}
                 {role === "admin" && (
-                    <DropdownMenuLinkItem href="/admin/teachers">
+                    <DropdownMenuLinkItem href="/admin/applications">
                         <ShieldCheck />
                         Admin
                     </DropdownMenuLinkItem>

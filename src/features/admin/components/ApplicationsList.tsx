@@ -50,7 +50,7 @@ export function ApplicationsList({ applicationsPromise, currentStatus }: Applica
                             return (
                                 <li key={teacher.id}>
                                     <Link
-                                        href={`/admin/teachers/${teacher.id}`}
+                                        href={`/admin/applications/${teacher.id}`}
                                         className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
                                     >
                                         <UserAvatar

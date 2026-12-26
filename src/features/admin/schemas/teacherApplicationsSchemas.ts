@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const TEACHER_APPLICATIONS_PAGE_SIZE = 10;
 
-// the tabs of /admin/teachers (a teacher still in the onboarding didn't send anything → no tab)
+// the tabs of /admin/applications (a teacher still in the onboarding didn't send anything → no tab)
 export const applicationStatusValues = ["waiting", "approved", "rejected"] as const;
 export const DEFAULT_APPLICATION_STATUS = "waiting";
 
@@ -21,7 +21,7 @@ export const rejectSchema = z.object({
         .max(1000, "The reason should be at most 1000 characters long"),
 });
 
-// What PATCH /api/admin/teachers/:teacherId/review accepts: approve, or reject + a reason
+// What PATCH /api/admin/applications/:teacherId/review accepts: approve, or reject + a reason
 export const reviewSchema = z.discriminatedUnion("decision", [
     z.object({ decision: z.literal("approve") }),
     z.object({ decision: z.literal("reject"), ...rejectSchema.shape }),

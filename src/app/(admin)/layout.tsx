@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { AdminNav } from "@/components/layout/AdminNav";
+import { AdminNav } from "@/features/admin/components/AdminNav";
 import { Navbar } from "@/components/layout/Navbar";
 import { requireAdminPage } from "@/lib/authorization/requireAdmin";
 

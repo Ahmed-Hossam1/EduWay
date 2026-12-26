@@ -30,11 +30,11 @@ export function TeacherApplicationPage({ teacher }: { teacher: TeacherApplicatio
     return (
         <div className="mx-auto max-w-3xl space-y-8 px-4 py-8 sm:px-6">
             <Link
-                href="/admin/teachers"
+                href="/admin/applications"
                 className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
             >
                 <ArrowLeft className="size-4" />
-                All teachers
+                All applications
             </Link>
 
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">

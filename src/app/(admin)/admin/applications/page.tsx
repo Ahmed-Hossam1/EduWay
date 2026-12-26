@@ -1,17 +1,17 @@
 import { Metadata } from "next";
-import { TeacherApplicationsPage } from "@/features/admin-teachers/TeacherApplicationsPage";
-import { teacherApplicationsQuerySchema } from "@/features/admin-teachers/schemas/teacherApplicationsSchemas";
-import { getTeacherApplications } from "@/features/admin-teachers/server/getTeacherApplications";
+import { TeacherApplicationsPage } from "@/features/admin/TeacherApplicationsPage";
+import { teacherApplicationsQuerySchema } from "@/features/admin/schemas/teacherApplicationsSchemas";
+import { getTeacherApplications } from "@/features/admin/server/getTeacherApplications";
 import { requireAdminPage } from "@/lib/authorization/requireAdmin";
 import { parseSearchParams } from "@/lib/utils";
 
 export const metadata: Metadata = {
-    title: "Teachers",
+    title: "Teacher applications",
     robots: { index: false },
 };
 
-// /admin/teachers?status=rejected&page=2
-export default async function AdminTeachers({ searchParams }: PageProps<"/admin/teachers">) {
+// /admin/applications?status=rejected&page=2
+export default async function AdminApplications({ searchParams }: PageProps<"/admin/applications">) {
     await requireAdminPage();
     const query = parseSearchParams(teacherApplicationsQuerySchema, await searchParams);
 
