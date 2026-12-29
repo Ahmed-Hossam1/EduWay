@@ -1,15 +1,4 @@
-// What a file is, for the icon. Many extensions can be ONE kind: "doc" and "docx" → "word"
-export type FileKind =
-    | "pdf"
-    | "word"
-    | "excel"
-    | "powerpoint"
-    | "image"
-    | "video"
-    | "audio"
-    | "archive"
-    | "code"
-    | "text"
-    | "other"; // an extension we don't know
+// What a CV file is, for the icon. "other" = we don't accept it as a CV
+export type FileKind = "pdf" | "word" | "other";
 
 export type FileUploadStatus = "uploading" | "ready" | "failed";
