@@ -1,4 +1,4 @@
-import { EXTENSION_TO_KIND, FILE_KIND_STYLES } from "../data";
+import { EXTENSION_TO_KIND } from "../data";
 import { FileKind } from "../types";
 
 // utils/getFileKind.ts

@@ -14,6 +14,8 @@ import { TeacherStepThreeForm } from "../step-three/components/TeacherStepThreeF
 import { onboardingSchema, OnboardingFormValues, STEP_FIELDS } from "../schemas/onboardingSchema";
 import { useSubmitOnboarding } from "../hooks/useSubmitOnboarding";
 import { CategoryRow } from "@/features/categories/types";
+import { CVUpload } from "@/features/files/components/CVUpload";
+import { useUploadCV } from "@/features/files/hooks/useUploadCV";
 
 type Step = 1 | 2 | 3;
 
@@ -32,6 +34,9 @@ export function TeacherOnboardingContainer({ defaultValues, categories }: Teache
     });
 
     const { mutate: submitOnboarding, isPending } = useSubmitOnboarding();
+
+    // here, not inside step 1 => the CV is still there when he comes Back from step 2
+    const cv = useUploadCV();
 
     const goToStep = (step: Step) => {
         setCurrentStep(step);
@@ -157,7 +162,12 @@ export function TeacherOnboardingContainer({ defaultValues, categories }: Teache
                         {/* Step Forms (one <form>, the steps are parts of it) */}
                         <FormProvider {...form}>
                             <form onSubmit={handleFormSubmit} noValidate className="pt-8">
-                                {currentStep === 1 && <TeacherStepOneForm />}
+                                {currentStep === 1 && (
+                                    <div className="space-y-6">
+                                        <CVUpload {...cv} />
+                                        <TeacherStepOneForm />
+                                    </div>
+                                )}
                                 {currentStep === 2 && (
                                     <TeacherStepTwoForm categories={categories} onBack={() => goToStep(1)} />
                                 )}
