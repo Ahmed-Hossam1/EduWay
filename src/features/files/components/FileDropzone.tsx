@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, DragEvent, useRef, useState } from "react";
+import { ChangeEvent, useRef } from "react";
 import { UploadCloud } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -21,7 +21,6 @@ type FileDropzoneProps = {
  */
 export function FileDropzone({ onPick, hint, accept, disabled }: FileDropzoneProps) {
     const inputRef = useRef<HTMLInputElement>(null);
-    const [isDragging, setIsDragging] = useState(false); // a file is over the box → the box lights up
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -29,41 +28,13 @@ export function FileDropzone({ onPick, hint, accept, disabled }: FileDropzonePro
         if (file) onPick(file);
     };
 
-    // without preventDefault the browser opens the file and leaves our page
-    const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
-        event.preventDefault();
-        if (!disabled) setIsDragging(true);
-    };
-
-    const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
-        // moving over the button inside the box is also a "leave" → we are still in the box
-        if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
-        setIsDragging(false);
-    };
-
-    const handleDrop = (event: DragEvent<HTMLDivElement>) => {
-        event.preventDefault();
-        setIsDragging(false);
-        const file = event.dataTransfer.files[0];
-        if (file && !disabled) onPick(file);
-    };
-
     return (
-        <Empty
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-            className={cn(
-                "border-2 border-border bg-muted/30 py-10 transition-colors",
-                isDragging && "border-primary bg-primary/5",
-                disabled && "opacity-60",
-            )}
-        >
+        <Empty className={cn("border-2 border-border bg-muted/30 py-10 transition-colors", disabled && "opacity-60")}>
             <EmptyHeader>
                 <EmptyMedia variant="icon" className="size-12 rounded-xl bg-primary/10 text-primary">
                     <UploadCloud className="size-6" />
                 </EmptyMedia>
-                <EmptyTitle className="text-base">{isDragging ? "Drop it here" : "Drag a file here"}</EmptyTitle>
+                <EmptyTitle className="text-base">Upload your CV</EmptyTitle>
                 {hint && <EmptyDescription>{hint}</EmptyDescription>}
             </EmptyHeader>
 
