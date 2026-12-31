@@ -8,6 +8,17 @@ export interface NavItem {
     href: string;
 }
 
+// A link with an icon (user menu, admin pages, teacher sidebar)
+export interface IconNavItem extends NavItem {
+    icon: LucideIcon;
+}
+
+// A list of icon links with an optional title
+export interface NavGroup {
+    label?: string;
+    items: IconNavItem[];
+}
+
 export interface FooterColumn {
     title: string;
     links: NavItem[];

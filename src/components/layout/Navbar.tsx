@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, Heart, ShoppingCart, LayoutDashboard } from "lucide-react";
+import { Menu, Heart, ShoppingCart, LayoutDashboard, ShieldCheck } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,9 +12,9 @@ import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { Logo } from "./Logo";
 import { NavbarSearch } from "./NavbarSearch";
 import { navItems } from "@/config/navigation";
+import { IconNavItem } from "@/types";
 import { useProfile } from "@/features/profile/hooks/useProfile";
-import { StudentMenu } from "@/features/profile/components/StudentMenu";
-import { TeacherMenu } from "@/features/profile/components/TeacherMenu";
+import { UserMenu } from "@/features/profile/components/UserMenu";
 import { useWishlist } from "@/features/wishlist/hooks/useWishlist";
 import { useCart } from "@/features/cart/hooks/useCart";
 import { NavbarNotifications } from "@/features/notifications/components/NavbarNotifications";
@@ -40,34 +40,18 @@ export function Navbar() {
         return href.split("/")[1] === pathName.split("/")[1];
     };
 
-    // Only an approved teacher gets the teacher navbar (Dashboard, no wishlist / cart).
-    // Everyone else (students, teachers still in onboarding / waiting) gets the student one.
-    const isApprovedTeacher = profile?.role === "teacher" && profile.status === "approved";
+    const isAdmin = profile?.role === "admin"; // he doesn't buy courses → no wishlist, no cart
 
-    // The avatar menu: the same choice on desktop and mobile
-    let userMenu = null;
-    if (profile && isApprovedTeacher) {
-        userMenu = (
-            <TeacherMenu
-                userId={profile.id}
-                firstName={profile.first_name}
-                lastName={profile.last_name}
-                avatarUrl={profile.avatar_url}
-                role={profile.role}
-                status={profile.status}
-            />
-        );
-    } else if (profile) {
-        userMenu = (
-            <StudentMenu
-                firstName={profile.first_name}
-                lastName={profile.last_name}
-                avatarUrl={profile.avatar_url}
-                role={profile.role}
-                status={profile.status}
-            />
-        );
+    // The button to the user's own area: an approved teacher → his dashboard, the admin → the admin pages.
+    // Everyone else (students, teachers still in onboarding / waiting) has no button.
+    let workspace: IconNavItem | null = null;
+    if (isAdmin) workspace = { label: "Admin", href: "/admin/applications", icon: ShieldCheck };
+    else if (profile?.role === "teacher" && profile.status === "approved") {
+        workspace = { label: "Dashboard", href: "/teacher/dashboard", icon: LayoutDashboard };
     }
+
+    // The avatar menu: the same one on desktop and mobile
+    const userMenu = profile ? <UserMenu profile={profile} /> : null;
 
     return (
         <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/95 backdrop-blur-md supports-backdrop-filter:bg-background/80">
@@ -96,17 +80,17 @@ export function Navbar() {
                     {/* Search icon  panel with the input + trending course names */}
                     <NavbarSearch className={navbarIconClass} />
 
-                    {/* Teacher: a Dashboard button (next to the heart + cart) */}
-                    {isApprovedTeacher && (
+                    {/* Teacher: Dashboard | Admin: Admin */}
+                    {workspace && (
                         <Button variant="outline" rounded="full" className="px-4" asChild>
-                            <Link href="/teacher/dashboard">
-                                <LayoutDashboard />
-                                Dashboard
+                            <Link href={workspace.href}>
+                                <workspace.icon />
+                                {workspace.label}
                             </Link>
                         </Button>
                     )}
 
-                    {profile && (
+                    {profile && !isAdmin && (
                         <Link
                             href="/wishlist"
                             aria-label={wishlistIds.length > 0 ? `Wishlist (${wishlistIds.length})` : "Wishlist"}
@@ -121,19 +105,21 @@ export function Navbar() {
                         </Link>
                     )}
 
-                    {/* the cart is public: guests see it too (an empty cart) */}
-                    <Link
-                        href="/cart"
-                        aria-label={cartIds.length > 0 ? `Cart (${cartIds.length})` : "Cart"}
-                        className={cn(navbarIconClass, "relative hidden lg:inline-flex")}
-                    >
-                        <ShoppingCart />
-                        {cartIds.length > 0 && (
-                            <Badge className="absolute -top-1 -right-1 h-4 min-w-4 px-1 text-[10px] tabular-nums">
-                                {cartIds.length > 99 ? "99+" : cartIds.length}
-                            </Badge>
-                        )}
-                    </Link>
+                    {/* the cart is public: guests see it too (an empty cart), only the admin doesn't */}
+                    {!isAdmin && (
+                        <Link
+                            href="/cart"
+                            aria-label={cartIds.length > 0 ? `Cart (${cartIds.length})` : "Cart"}
+                            className={cn(navbarIconClass, "relative hidden lg:inline-flex")}
+                        >
+                            <ShoppingCart />
+                            {cartIds.length > 0 && (
+                                <Badge className="absolute -top-1 -right-1 h-4 min-w-4 px-1 text-[10px] tabular-nums">
+                                    {cartIds.length > 99 ? "99+" : cartIds.length}
+                                </Badge>
+                            )}
+                        </Link>
+                    )}
 
                     {/* the bell: replies to your comments, and more */}
                     {profile && <NavbarNotifications />}
@@ -196,17 +182,17 @@ export function Navbar() {
 
                             <div className="flex flex-col gap-1 px-4">
                                 <Separator className="mb-2" />
-                                {isApprovedTeacher && (
+                                {workspace && (
                                     <Link
-                                        href="/teacher/dashboard"
+                                        href={workspace.href}
                                         onClick={closeMobileMenu}
                                         className="flex items-center gap-3 rounded-lg px-3 py-2 text-base font-medium text-foreground transition-colors hover:bg-muted hover:text-primary"
                                     >
-                                        <LayoutDashboard className="size-5" /> Dashboard
+                                        <workspace.icon className="size-5" /> {workspace.label}
                                     </Link>
                                 )}
 
-                                {profile && (
+                                {profile && !isAdmin && (
                                     <Link
                                         href="/wishlist"
                                         onClick={closeMobileMenu}
@@ -219,14 +205,16 @@ export function Navbar() {
                                     </Link>
                                 )}
 
-                                <Link
-                                    href="/cart"
-                                    onClick={closeMobileMenu}
-                                    className="flex items-center gap-3 rounded-lg px-3 py-2 text-base font-medium text-foreground transition-colors hover:bg-muted hover:text-primary"
-                                >
-                                    <ShoppingCart className="size-5" /> Cart
-                                    {cartIds.length > 0 && <Badge className="ml-auto">{cartIds.length}</Badge>}
-                                </Link>
+                                {!isAdmin && (
+                                    <Link
+                                        href="/cart"
+                                        onClick={closeMobileMenu}
+                                        className="flex items-center gap-3 rounded-lg px-3 py-2 text-base font-medium text-foreground transition-colors hover:bg-muted hover:text-primary"
+                                    >
+                                        <ShoppingCart className="size-5" /> Cart
+                                        {cartIds.length > 0 && <Badge className="ml-auto">{cartIds.length}</Badge>}
+                                    </Link>
+                                )}
                             </div>
 
                             {!isPending && !profile && (

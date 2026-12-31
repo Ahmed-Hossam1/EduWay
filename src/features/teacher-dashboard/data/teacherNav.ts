@@ -1,17 +1,8 @@
-import { BookCopy, ExternalLink, IdCard, LayoutDashboard, LucideIcon, SquarePlus, Star, Users, Wallet } from "lucide-react";
-import { NavItem } from "@/types";
-
-export type TeacherNavItem = NavItem & {
-    icon: LucideIcon;
-};
-
-export type TeacherNavGroup = {
-    label: string;
-    items: TeacherNavItem[];
-};
+import { BookCopy, ExternalLink, IdCard, LayoutDashboard, SquarePlus, Star, Users, Wallet } from "lucide-react";
+import { NavGroup } from "@/types";
 
 // The links of the teacher sidebar (remove "soon" when the page is built)
-export const teacherNav: TeacherNavGroup[] = [
+export const teacherNav: NavGroup[] = [
     {
         label: "Teaching",
         items: [
