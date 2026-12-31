@@ -40,10 +40,10 @@ export function UserMenu({ profile }: UserMenuProps) {
                 <UserMenuHeader {...person} role={profile.role} status={profile.status} />
 
                 {getUserMenuGroups(profile).map((group) => (
-                    <Fragment key={group.label}>
+                    <Fragment key={group.items[0].href}>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
-                            <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
+                            {group.label && <DropdownMenuLabel>{group.label}</DropdownMenuLabel>}
                             {group.items.map((item) => (
                                 <DropdownMenuLinkItem key={item.href} href={item.href}>
                                     <item.icon />

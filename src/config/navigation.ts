@@ -1,5 +1,4 @@
-import { Plug, UserCheck } from "lucide-react";
-import { FooterColumn, IconNavItem, NavItem } from "@/types";
+import { NavItem, FooterColumn } from "@/types";
 
 export const navItems: NavItem[] = [
     { label: "Home", href: "/" },
@@ -9,10 +8,10 @@ export const navItems: NavItem[] = [
     { label: "contact", href: "/contact" },
 ];
 
-// The admin pages: the links under the Navbar + the admin's user menu
-export const adminNavItems: IconNavItem[] = [
-    { label: "Teacher applications", href: "/admin/applications", icon: UserCheck },
-    { label: "Integrations", href: "/admin/settings/integrations", icon: Plug },
+// The links under the Navbar on the admin pages
+export const adminNavItems: NavItem[] = [
+    { label: "Teacher applications", href: "/admin/applications" },
+    { label: "Integrations", href: "/admin/settings/integrations" },
 ];
 
 // Navbar search → "Trending" list (the most popular course names)

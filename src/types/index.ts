@@ -8,7 +8,7 @@ export interface NavItem {
     href: string;
 }
 
-// A link with an icon (user menu, admin pages, teacher sidebar)
+// A link with an icon (user menu, teacher sidebar)
 export interface IconNavItem extends NavItem {
     icon: LucideIcon;
 }

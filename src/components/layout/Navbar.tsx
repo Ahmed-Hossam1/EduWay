@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, Heart, ShoppingCart, LayoutDashboard, ShieldCheck } from "lucide-react";
+import { Menu, Heart, ShoppingCart, LayoutDashboard } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -42,10 +42,10 @@ export function Navbar() {
 
     const isAdmin = profile?.role === "admin"; // he doesn't buy courses → no wishlist, no cart
 
-    // The button to the user's own area: an approved teacher → his dashboard, the admin → the admin pages.
+    // The button to the user's own area: an approved teacher → his dashboard, the admin → the admin dashboard.
     // Everyone else (students, teachers still in onboarding / waiting) has no button.
     let workspace: IconNavItem | null = null;
-    if (isAdmin) workspace = { label: "Admin", href: "/admin/applications", icon: ShieldCheck };
+    if (isAdmin) workspace = { label: "Dashboard", href: "/admin", icon: LayoutDashboard };
     else if (profile?.role === "teacher" && profile.status === "approved") {
         workspace = { label: "Dashboard", href: "/teacher/dashboard", icon: LayoutDashboard };
     }
@@ -80,7 +80,7 @@ export function Navbar() {
                     {/* Search icon  panel with the input + trending course names */}
                     <NavbarSearch className={navbarIconClass} />
 
-                    {/* Teacher: Dashboard | Admin: Admin */}
+                    {/* Teacher + admin: a Dashboard button */}
                     {workspace && (
                         <Button variant="outline" rounded="full" className="px-4" asChild>
                             <Link href={workspace.href}>

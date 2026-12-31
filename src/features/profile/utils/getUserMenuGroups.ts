@@ -9,7 +9,6 @@ import {
     ShoppingCart,
     SquarePlus,
 } from "lucide-react";
-import { adminNavItems } from "@/config/navigation";
 import { getAuthRedirectRoute } from "@/features/auth/shared/utils/getAuthRedirectRoute";
 import { NavGroup } from "@/types";
 import { ProfileSummary } from "../types";
@@ -37,13 +36,13 @@ const teachingGroup: NavGroup = {
  * The links of the user menu, for every role. Only pages that exist:
  * a new page (earnings, purchases, settings...) = one more line here.
  *
- *   admin                  → Manage (the admin pages). He doesn't buy → no learning links
+ *   admin                  → Dashboard only (the admin pages are inside it)
  *   teacher + approved     → Teaching + Learning + Profile
  *   teacher, not approved  → his application (onboarding / waiting / rejected) + Learning
  *   student                → Learning
  */
 export function getUserMenuGroups({ id, role, status }: Pick<ProfileSummary, "id" | "role" | "status">): NavGroup[] {
-    if (role === "admin") return [{ label: "Manage", items: adminNavItems }];
+    if (role === "admin") return [{ items: [{ label: "Dashboard", href: "/admin", icon: LayoutDashboard }] }];
 
     if (role === "teacher" && status === "approved") {
         return [
