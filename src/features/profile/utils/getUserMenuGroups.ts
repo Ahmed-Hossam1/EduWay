@@ -3,11 +3,14 @@ import {
     BookOpen,
     ClipboardList,
     ExternalLink,
+    GraduationCap,
     Heart,
     IdCard,
     LayoutDashboard,
+    Receipt,
     ShoppingCart,
     SquarePlus,
+    UserCog,
 } from "lucide-react";
 import { getAuthRedirectRoute } from "@/features/auth/shared/utils/getAuthRedirectRoute";
 import { NavGroup } from "@/types";
@@ -33,13 +36,12 @@ const teachingGroup: NavGroup = {
 };
 
 /**
- * The links of the user menu, for every role. Only pages that exist:
- * a new page (earnings, purchases, settings...) = one more line here.
+ * The links of the user menu, for every role. A new page = one more line here.
  *
  *   admin                  → Dashboard only (the admin pages are inside it)
  *   teacher + approved     → Teaching + Learning + Profile
  *   teacher, not approved  → his application (onboarding / waiting / rejected) + Learning
- *   student                → Learning
+ *   student                → Learning + purchases + settings + become a teacher
  */
 export function getUserMenuGroups({ id, role, status }: Pick<ProfileSummary, "id" | "role" | "status">): NavGroup[] {
     if (role === "admin") return [{ items: [{ label: "Dashboard", href: "/admin", icon: LayoutDashboard }] }];
@@ -74,5 +76,22 @@ export function getUserMenuGroups({ id, role, status }: Pick<ProfileSummary, "id
         ];
     }
 
-    return [learningGroup];
+    // not all the above the default menu for student 
+    return [
+        {
+            items: [
+                ...learningGroup.items,
+                { label: "Purchase history", href: "/student/purchases", icon: Receipt },
+            ],
+        },
+        {
+            items: [
+                { label: "Profile settings", href: "/account/settings", icon: UserCog },
+                // no role yet (before choose-role) → he can't become a teacher from here
+               ...(role === "student"
+                    ? [{ label: "Become a teacher", href: "/account/become-teacher", icon: GraduationCap }]
+                    : []),
+            ],
+        },
+    ];
 }
